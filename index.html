@@ -2,55 +2,1031 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IMD Rainfall Analysis</title>
-<meta name="description" content="State-level analyses of India Meteorological Department gridded rainfall and temperature data.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,650&family=Source+Serif+4:opsz,wght@8..60,400&family=IBM+Plex+Sans+Condensed:wght@400;600&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IMD Rainfall Analysis — State Climate Records</title>
+<meta name="description" content="State-by-state analyses of India Meteorological Department gridded daily rainfall (1901–2025) and temperature (1951–2025), season by season.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="IMD Rainfall Analysis">
+<meta property="og:description" content="Long-term seasonal rainfall and temperature trends for Indian states from IMD gridded daily data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <style>
 :root {
-  --page: #f4f7f5; --surface: #fcfcfb; --ink: #12201d; --ink-2: #44524e; --muted: #7d8a86;
-  --rule: #dde4e0; --accent: #0d5f57;
-  --display: "Fraunces", Georgia, serif; --body: "Source Serif 4", Georgia, serif;
-  --data: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --page: #f4f7f5;
+  --surface: #fcfcfb;
+  --ink: #12201d;
+  --ink-2: #44524e;
+  --muted: #7d8a86;
+  --rule: #dde4e0;
+  --axis: #b9c4bf;
+  --accent: #0d5f57;
+  --s1: #2a78d6;
+  --s2: #eb6834;
+  --wet: #2a78d6;
+  --dry: #d03b3b;
+  --mid: #eceeec;
+  --band: rgba(13, 95, 87, 0.07);
+  --display: "Courier Prime", "Courier New", monospace;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --data: "Courier Prime", "Courier New", monospace;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --page: #0e1413; --surface: #151c1a; --ink: #e9efec; --ink-2: #b6c2bd; --muted: #85928d;
-    --rule: #26302d; --accent: #5cc2b4; color-scheme: dark; }
+  :root:not([data-theme="light"]) {
+    --page: #0e1413;
+    --surface: #151c1a;
+    --ink: #e9efec;
+    --ink-2: #b6c2bd;
+    --muted: #85928d;
+    --rule: #26302d;
+    --axis: #3a4643;
+    --accent: #5cc2b4;
+    --s1: #3987e5;
+    --s2: #d95926;
+    --wet: #3987e5;
+    --dry: #e66767;
+    --mid: #2a3230;
+    --band: rgba(92, 194, 180, 0.09);
+    color-scheme: dark;
+  }
 }
+:root[data-theme="dark"] {
+  --page: #0e1413;
+  --surface: #151c1a;
+  --ink: #e9efec;
+  --ink-2: #b6c2bd;
+  --muted: #85928d;
+  --rule: #26302d;
+  --axis: #3a4643;
+  --accent: #5cc2b4;
+  --s1: #3987e5;
+  --s2: #d95926;
+  --wet: #3987e5;
+  --dry: #e66767;
+  --mid: #2a3230;
+  --band: rgba(92, 194, 180, 0.09);
+  color-scheme: dark;
+}
+
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 400 1.0625rem/1.65 var(--body);
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-main { max-width: 720px; margin: 0 auto; padding-block: 3rem 4rem; }
-.kicker { font: 600 0.78rem var(--data); text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); margin: 0; }
-h1 { font: 650 clamp(2rem, 6vw, 3rem)/1.1 var(--display); margin: 0.4rem 0 0; text-wrap: balance; }
-p { margin: 1rem 0 0; color: var(--ink-2); max-width: 62ch; }
-ul { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: 12px; }
-a.card { display: block; text-decoration: none; color: inherit; background: var(--surface); border: 1px solid var(--rule);
-  border-radius: 6px; padding: 1rem 1.2rem; }
-a.card:hover, a.card:focus-visible { border-color: var(--accent); outline: none; }
-.card h2 { font: 650 1.3rem/1.2 var(--display); margin: 0; color: var(--ink); }
-.card .meta { font: 400 0.85rem var(--data); color: var(--muted); margin-top: 0.3rem; }
-.card p { margin-top: 0.5rem; font-size: 1rem; }
-footer { margin-top: 3rem; font: 400 0.85rem var(--data); color: var(--muted); }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 1.0625rem/1.65 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding-block: 1.5rem 4.5rem;
+}
+
+/* Top gauge bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 2.25rem;
+  font-family: var(--data);
+}
+.kicker {
+  font: 700 0.76rem/1 var(--data);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin: 0;
+}
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+}
+.topnav a {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.topnav a:hover, .topnav a:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+  outline: none;
+}
+.theme-btn {
+  font: 500 0.8rem var(--data);
+  color: var(--ink-2);
+  background: var(--surface);
+  border: 1px solid var(--axis);
+  border-radius: 5px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.theme-btn:hover { border-color: var(--accent); color: var(--ink); }
+.theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Masthead */
+h1, h2, h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  text-wrap: balance;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.08;
+}
+h2 {
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  line-height: 1.18;
+}
+h3 {
+  font-size: 1.1rem;
+  line-height: 1.25;
+}
+.dek {
+  font-size: 1.12rem;
+  line-height: 1.58;
+  color: var(--ink-2);
+  margin: 1rem 0 0;
+  max-width: 64ch;
+}
+
+/* Hairline gauge stats strip (matches state articles) */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1px;
+  background: var(--rule);
+  border-block: 1px solid var(--rule);
+  margin-top: 2rem;
+}
+.stat {
+  background: var(--page);
+  padding: 1rem 0.9rem;
+}
+.stat b {
+  display: block;
+  font: 700 clamp(1.35rem, 3.6vw, 1.75rem)/1.12 var(--display);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.stat span {
+  font-family: var(--data);
+  font-size: 0.85rem;
+  color: var(--ink-2);
+  display: block;
+  margin-top: 0.3rem;
+}
+
+/* Section headers & filter toolbar */
+section {
+  margin-top: 3.25rem;
+}
+.sec-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 20px;
+  flex-wrap: wrap;
+}
+.sec-sub {
+  font-family: var(--data);
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin: 0.35rem 0 0;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 1.25rem;
+}
+.search-wrap {
+  position: relative;
+  flex: 1 1 210px;
+  max-width: 300px;
+}
+.search-wrap input {
+  width: 100%;
+  font: 400 0.9rem var(--data);
+  padding: 7px 10px 7px 30px;
+  border-radius: 6px;
+  border: 1px solid var(--axis);
+  background: var(--surface);
+  color: var(--ink);
+}
+.search-wrap svg {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 15px;
+  height: 15px;
+  stroke: var(--muted);
+  fill: none;
+  pointer-events: none;
+}
+.toolbar select {
+  font: 400 0.9rem var(--data);
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--axis);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.search-wrap input:focus-visible,
+.toolbar select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+.count-pill {
+  margin-left: auto;
+  font: 500 0.82rem var(--data);
+  color: var(--muted);
+}
+
+/* Region filter pills (rendered when 2+ regions exist) */
+.region-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 0.9rem;
+}
+.region-tabs button {
+  font: 500 0.82rem var(--data);
+  background: var(--surface);
+  color: var(--ink-2);
+  border: 1px solid var(--axis);
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+.region-tabs button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--page);
+}
+.region-tabs button:hover:not([aria-pressed="true"]) {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.region-tabs button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* State cards grid */
+.state-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 1.25rem;
+}
+.state-grid.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 720px) {
+  .state-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+a.state-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 1.35rem 1.4rem 1.2rem;
+  position: relative;
+}
+a.state-card:hover,
+a.state-card:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  a.state-card {
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+  }
+  a.state-card:hover {
+    box-shadow: 0 6px 20px rgba(13, 95, 87, 0.08);
+    transform: translateY(-1px);
+  }
+}
+
+/* Single featured layout */
+.state-grid.is-single a.state-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 1.5rem 2rem;
+  align-items: stretch;
+  padding: 1.65rem 1.75rem;
+}
+@media (max-width: 680px) {
+  .state-grid.is-single a.state-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .state-grid.is-single .card-map {
+    order: -1;
+    min-height: 150px;
+  }
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.card-kicker {
+  font: 700 0.75rem/1 var(--data);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+.card-meta {
+  font: 400 0.8rem/1.2 var(--data);
+  color: var(--muted);
+}
+.card-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 0.65rem;
+}
+.state-card h3 {
+  font-size: clamp(1.35rem, 2.6vw, 1.65rem);
+  line-height: 1.15;
+  color: var(--ink);
+}
+.state-grid.is-single .state-card h3 {
+  font-size: clamp(1.6rem, 3.2vw, 2.05rem);
+}
+.card-summary {
+  margin: 0.7rem 0 0;
+  font-size: 0.98rem;
+  line-height: 1.58;
+  color: var(--ink-2);
+}
+
+/* Compact vector silhouette for multi-card grid */
+.mini-map {
+  flex: 0 0 54px;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--page);
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  padding: 5px;
+}
+.mini-map svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Larger map inset for featured single-state layout */
+.card-map {
+  background: var(--page);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 14px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background-image: radial-gradient(var(--axis) 0.85px, transparent 0.85px);
+  background-size: 14px 14px;
+}
+.card-map svg {
+  width: 100%;
+  max-height: 185px;
+  display: block;
+}
+.card-map-cap {
+  font: 500 0.75rem/1.2 var(--data);
+  color: var(--muted);
+  background: var(--page);
+  padding: 2px 7px;
+  border-radius: 4px;
+  margin-top: 6px;
+}
+
+/* Per-card hairline stats strip */
+.card-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--rule);
+  border-block: 1px solid var(--rule);
+  margin-top: 1.15rem;
+}
+.card-stat {
+  background: var(--surface);
+  padding: 0.6rem 0.65rem 0.55rem 0;
+}
+.card-stat + .card-stat {
+  padding-left: 0.75rem;
+}
+.card-stat b {
+  display: block;
+  font: 600 1.08rem/1.15 var(--data);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.card-stat b.tone-dry { color: var(--dry); }
+.card-stat b.tone-wet { color: var(--wet); }
+.card-stat b.tone-warm { color: var(--s2); }
+.card-stat span {
+  display: block;
+  font: 400 0.76rem/1.25 var(--data);
+  color: var(--muted);
+  margin-top: 0.18rem;
+}
+@media (max-width: 440px) {
+  .card-stats {
+    grid-template-columns: 1fr;
+  }
+  .card-stat + .card-stat {
+    padding-left: 0;
+  }
+}
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 0.9rem;
+  font: 600 0.85rem var(--data);
+  color: var(--accent);
+}
+.card-foot .arrow {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+a.state-card:hover .card-foot .arrow {
+  transform: translateX(3px);
+}
+.card-foot .cells {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Planned / upcoming states strip (shown only when states.js has status:"planned") */
+.planned-wrap {
+  margin-top: 1.5rem;
+  padding: 0.95rem 1.15rem;
+  border: 1px dashed var(--axis);
+  border-radius: 6px;
+  background: var(--band);
+}
+.planned-wrap h3 {
+  font: 600 0.82rem/1 var(--data);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-2);
+}
+.planned-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 0.7rem;
+}
+.planned-chip {
+  font: 500 0.84rem var(--data);
+  color: var(--ink-2);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 3px 10px;
+}
+.planned-chip em {
+  font-style: normal;
+  color: var(--muted);
+  margin-left: 5px;
+  font-size: 0.78rem;
+}
+
+/* Empty filter state */
+.empty-state {
+  margin-top: 1.25rem;
+  padding: 2rem 1.25rem;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  color: var(--ink-2);
+  font-family: var(--data);
+}
+.empty-state button {
+  margin-top: 0.75rem;
+  font: 500 0.85rem var(--data);
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+
+/* Comparison table (matches Kerala/index.html gauge-sheet style) */
+.tbl-wrap {
+  overflow-x: auto;
+  margin-top: 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--surface);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-family: var(--data);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 600px;
+}
+th, td {
+  padding: 9px 12px;
+  text-align: right;
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+th:first-child, td:first-child,
+th:nth-child(2), td:nth-child(2) {
+  text-align: left;
+}
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+tbody tr:hover {
+  background: var(--band);
+}
+thead th {
+  color: var(--ink-2);
+  font-weight: 600;
+  background: var(--surface);
+}
+thead th button {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+thead th button:hover,
+thead th button:focus-visible {
+  color: var(--accent);
+}
+td a.row-link {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+td a.row-link:hover { text-decoration: underline; }
+.val-dry { color: var(--dry); font-weight: 600; }
+.val-wet { color: var(--wet); font-weight: 600; }
+.val-warm { color: var(--s2); font-weight: 600; }
+.val-ns { color: var(--muted); }
+.tbl-caption {
+  font-family: var(--data);
+  font-size: 0.83rem;
+  color: var(--muted);
+  margin-top: 0.65rem;
+  max-width: 72ch;
+}
+
+/* Method box */
+.methodbox {
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 1.2rem 1.35rem;
+  margin-top: 1rem;
+}
+.methodbox h3 {
+  margin-top: 0;
+  font-size: 1.08rem;
+}
+.methodbox ul {
+  margin: 0.65rem 0 0;
+  padding-left: 1.2rem;
+}
+.methodbox li {
+  margin-top: 0.4rem;
+  font-size: 0.96rem;
+  color: var(--ink-2);
+}
+.methodbox li b { color: var(--ink); }
+.methodbox code {
+  font-family: var(--data);
+  font-size: 0.88em;
+  background: var(--mid);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--ink);
+}
+.methodbox a { color: var(--accent); }
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 3rem 0 0;
+}
+footer {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  font: 400 0.85rem/1.5 var(--data);
+  color: var(--muted);
+}
 footer a { color: var(--accent); }
 </style>
 </head>
 <body>
 <main>
-  <p class="kicker">IMD gridded data · state by state</p>
-  <h1>IMD Rainfall Analysis</h1>
-  <p>Long-term rainfall and temperature trends for Indian states, computed from India Meteorological Department gridded daily data, season by season.</p>
-  <ul>
-    <li>
-      <a class="card" href="Kerala/">
-        <h2>Kerala</h2>
-        <div class="meta">Rainfall 1901–2025 · Temperature 1951–2025</div>
-        <p>Kerala's monsoon is breaking into shorter spells.</p>
-      </a>
-    </li>
-  </ul>
-  <footer>Data: India Meteorological Department, Pune. Code: <a href="https://github.com/spandalai26/IMD-Rainfall-Analysis">github.com/spandalai26/IMD-Rainfall-Analysis</a></footer>
+  <nav class="topbar" aria-label="Site navigation">
+    <p class="kicker">IMD gridded data · state by state</p>
+    <div class="topnav">
+      <a href="#states">States</a>
+      <a href="#compare">Compare</a>
+      <a href="#method">Method</a>
+      <a href="https://github.com/spandalai26/IMD-Rainfall-Analysis">GitHub</a>
+      <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle color theme">Theme</button>
+    </div>
+  </nav>
+
+  <header>
+    <h1>IMD Rainfall Analysis</h1>
+    <p class="dek">Long-term seasonal rainfall and temperature records for Indian states, built from India Meteorological Department gridded daily observations. Each state report compares per-grid-cell and state-average ETCCDI indicators across all four seasons.</p>
+    <div class="stats" id="series-stats" aria-label="Series coverage">
+      <div class="stat"><b id="stat-published">–</b><span>State reports published</span></div>
+      <div class="stat"><b>1901–2025</b><span>Daily rainfall · 0.25° IMD grid</span></div>
+      <div class="stat"><b>1951–2025</b><span>Daily temperature · 1° IMD grid</span></div>
+      <div class="stat"><b>14 indices</b><span>8 rainfall + 6 temperature, two methods</span></div>
+    </div>
+  </header>
+
+  <section id="states" aria-labelledby="states-heading">
+    <div class="sec-head">
+      <div>
+        <h2 id="states-heading">State reports</h2>
+        <p class="sec-sub">Select a state to explore seasonal totals, wet-spell persistence, spatial trend maps, and temperature anomalies.</p>
+      </div>
+    </div>
+
+    <div class="toolbar" id="toolbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+        </svg>
+        <input id="state-search" type="search" placeholder="Filter states or findings…" aria-label="Filter states">
+      </div>
+      <select id="region-select" aria-label="Filter by region">
+        <option value="all">All regions</option>
+        <option value="South">South</option>
+        <option value="West">West</option>
+        <option value="North">North</option>
+        <option value="Central">Central</option>
+        <option value="East">East</option>
+        <option value="North-East">North-East</option>
+      </select>
+      <select id="sort-select" aria-label="Sort states">
+        <option value="default">Sort: Featured</option>
+        <option value="name">Sort: A–Z</option>
+        <option value="rain-asc">Sort: Driest SW monsoon trend</option>
+        <option value="rain-desc">Sort: Wettest SW monsoon trend</option>
+        <option value="temp-desc">Sort: Fastest warming</option>
+      </select>
+      <span class="count-pill" id="result-count"></span>
+    </div>
+
+    <div class="region-tabs" id="region-tabs" role="group" aria-label="Regions" hidden></div>
+
+    <div class="state-grid" id="state-grid"></div>
+    <div class="empty-state" id="empty-state" hidden>
+      <div>No published state reports match that filter yet.</div>
+      <button type="button" id="reset-filters">Show all states</button>
+    </div>
+
+    <div class="planned-wrap" id="planned-wrap" hidden>
+      <h3>Planned next</h3>
+      <div class="planned-list" id="planned-list"></div>
+    </div>
+  </section>
+
+  <section id="compare" aria-labelledby="compare-heading">
+    <div class="sec-head">
+      <div>
+        <h2 id="compare-heading">At a glance</h2>
+        <p class="sec-sub">Key south-west monsoon and warming metrics across published states (per-grid-cell method).</p>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><button type="button" data-col="name">State</button></th>
+            <th><button type="button" data-col="region">Region</button></th>
+            <th><button type="button" data-col="gridCells">0.25° cells</button></th>
+            <th><button type="button" data-col="monsoonChangePct">SW monsoon rain</button></th>
+            <th>Monsoon wet spell</th>
+            <th><button type="button" data-col="tempChangeC">Key warming</button></th>
+            <th>Record</th>
+          </tr>
+        </thead>
+        <tbody id="compare-body"></tbody>
+      </table>
+    </div>
+    <p class="tbl-caption">Rainfall changes compare 1991–2025 against 1901–1950; temperature changes compare 1996–2025 against 1951–1980. Asterisk (*) marks trends significant at p &lt; 0.05 under the Hamed–Rao modified Mann–Kendall test.</p>
+  </section>
+
+  <section id="method" aria-labelledby="method-heading">
+    <h2 id="method-heading">Shared data &amp; method</h2>
+    <div class="methodbox">
+      <h3>Consistent pipeline across every state</h3>
+      <ul>
+        <li><b>Rainfall:</b> IMD 0.25° daily gridded rainfall (1901–2025), interpolated from ~6,900 rain gauges across India (Pai et al., 2014). Each overlapping cell is weighted by its area inside the state boundary.</li>
+        <li><b>Temperature:</b> IMD 1° daily gridded maximum and minimum temperature (1951–2025), area-weighted across cells overlapping the state.</li>
+        <li><b>Two aggregation methods:</b> Every seasonal ETCCDI indicator is computed both <em>per grid cell, then averaged</em> (preserving local spell lengths and daily extremes) and on the <em>state-average daily series</em>, exposing where area averaging alters significance.</li>
+        <li><b>Trend testing:</b> Sen's slope per decade with Hamed–Rao modified Mann–Kendall significance at the 5% level, checked over both the full record and 1951–2025.</li>
+        <li><b>Adding another state:</b> Generate a state's report with the scripts in <code>analysis/</code>, publish it to <code>&lt;State&gt;/index.html</code>, and append one entry to <code>states.js</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <hr>
+  <footer>
+    <span>Data: India Meteorological Department, Pune · Pai et al. (2014), <em>Mausam</em> 65(1).</span>
+    <span>Code &amp; pipeline: <a href="https://github.com/spandalai26/IMD-Rainfall-Analysis">github.com/spandalai26/IMD-Rainfall-Analysis</a></span>
+  </footer>
 </main>
+
+<script src="states.js"></script>
+<script>
+(() => {
+  const ALL = Array.isArray(window.IMD_STATES) ? window.IMD_STATES : [];
+  const published = ALL.filter(s => s.status !== "planned");
+  const planned = ALL.filter(s => s.status === "planned");
+
+  const ui = { query: "", region: "all", sort: "default", tableCol: null, tableDir: 1 };
+
+  const gridEl = document.getElementById("state-grid");
+  const emptyEl = document.getElementById("empty-state");
+  const countEl = document.getElementById("result-count");
+  const statPubEl = document.getElementById("stat-published");
+  const searchEl = document.getElementById("state-search");
+  const regionSel = document.getElementById("region-select");
+  const sortSel = document.getElementById("sort-select");
+  const tabsEl = document.getElementById("region-tabs");
+  const compareBody = document.getElementById("compare-body");
+  const plannedWrap = document.getElementById("planned-wrap");
+  const plannedList = document.getElementById("planned-list");
+
+  /* Theme toggle with persistence */
+  const root = document.documentElement;
+  const themeBtn = document.getElementById("theme-toggle");
+  const sysDark = window.matchMedia("(prefers-color-scheme: dark)");
+  function currentTheme() {
+    return root.getAttribute("data-theme") || (sysDark.matches ? "dark" : "light");
+  }
+  function syncThemeBtn() {
+    const dark = currentTheme() === "dark";
+    themeBtn.textContent = dark ? "Light mode" : "Dark mode";
+    themeBtn.setAttribute("aria-pressed", String(dark));
+  }
+  try {
+    const saved = localStorage.getItem("imd-theme");
+    if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
+  } catch {}
+  syncThemeBtn();
+  themeBtn.addEventListener("click", () => {
+    const next = currentTheme() === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("imd-theme", next); } catch {}
+    syncThemeBtn();
+  });
+  sysDark.addEventListener("change", syncThemeBtn);
+
+  /* Header summary count */
+  statPubEl.textContent = String(published.length);
+
+  /* Populate quick region tabs automatically when 2+ regions have published reports */
+  const activeRegions = [...new Set(published.map(s => s.region).filter(Boolean))];
+  function renderRegionTabs() {
+    if (activeRegions.length < 2) {
+      tabsEl.hidden = true;
+      return;
+    }
+    tabsEl.hidden = false;
+    tabsEl.innerHTML = "";
+    ["all", ...activeRegions].forEach(r => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const n = r === "all" ? published.length : published.filter(s => s.region === r).length;
+      btn.textContent = r === "all" ? `All (${n})` : `${r} (${n})`;
+      btn.setAttribute("aria-pressed", String(ui.region === r));
+      btn.addEventListener("click", () => {
+        ui.region = r;
+        regionSel.value = r;
+        renderRegionTabs();
+        renderCards();
+      });
+      tabsEl.appendChild(btn);
+    });
+  }
+
+  /* Escape helper */
+  function esc(str) {
+    return String(str ?? "").replace(/[&<>"']/g, ch => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[ch]));
+  }
+
+  function outlineSVG(outline, name) {
+    if (!outline || !outline.path || !outline.viewBox) return "";
+    return `<svg viewBox="${esc(outline.viewBox)}" role="img" aria-label="${esc(name)} state outline">
+      <path d="${esc(outline.path)}" fill="var(--accent)" fill-opacity="0.14" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>`;
+  }
+
+  function filteredStates() {
+    const q = ui.query.trim().toLowerCase();
+    let list = published.filter(s => {
+      if (ui.region !== "all" && s.region !== ui.region) return false;
+      if (!q) return true;
+      const hay = [s.name, s.region, s.headline, s.summary].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+    if (ui.sort === "name") {
+      list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+    } else if (ui.sort === "rain-asc") {
+      list = [...list].sort((a, b) => (a.monsoonChangePct ?? 999) - (b.monsoonChangePct ?? 999));
+    } else if (ui.sort === "rain-desc") {
+      list = [...list].sort((a, b) => (b.monsoonChangePct ?? -999) - (a.monsoonChangePct ?? -999));
+    } else if (ui.sort === "temp-desc") {
+      list = [...list].sort((a, b) => (b.tempChangeC ?? -999) - (a.tempChangeC ?? -999));
+    }
+    return list;
+  }
+
+  function renderCards() {
+    const list = filteredStates();
+    const isSingle = list.length === 1 && published.length === 1;
+    gridEl.classList.toggle("is-single", isSingle);
+    countEl.textContent = list.length === published.length
+      ? `${published.length} ${published.length === 1 ? "state" : "states"}`
+      : `Showing ${list.length} of ${published.length}`;
+
+    if (!list.length) {
+      gridEl.innerHTML = "";
+      emptyEl.hidden = false;
+      return;
+    }
+    emptyEl.hidden = true;
+
+    gridEl.innerHTML = list.map(s => {
+      const statsHtml = (s.stats || []).slice(0, 3).map(st => {
+        const cls = st.tone ? ` class="tone-${esc(st.tone)}"` : "";
+        return `<div class="card-stat"><b${cls}>${esc(st.value)}</b><span>${esc(st.label)}</span></div>`;
+      }).join("");
+
+      const svg = outlineSVG(s.outline, s.name);
+      const miniMap = !isSingle && svg ? `<div class="mini-map" aria-hidden="true">${svg}</div>` : "";
+      const sideMap = isSingle && svg
+        ? `<div class="card-map" aria-hidden="true">${svg}<div class="card-map-cap">${esc(s.gridCells)} grid cells · 0.25°</div></div>`
+        : "";
+
+      return `<a class="state-card" href="${esc(s.href)}">
+        <div class="card-body">
+          <div class="card-top">
+            <span class="card-kicker">${esc(s.name)} · ${esc(s.region)} India</span>
+            <span class="card-meta">Rain ${esc(s.rainPeriod)} · Temp ${esc(s.tempPeriod)}</span>
+          </div>
+          <div class="card-title-row">
+            <h3>${esc(s.headline)}</h3>
+            ${miniMap}
+          </div>
+          <p class="card-summary">${esc(s.summary)}</p>
+          ${statsHtml ? `<div class="card-stats">${statsHtml}</div>` : ""}
+          <div class="card-foot">
+            <span>Read full analysis <span class="arrow" aria-hidden="true">→</span></span>
+            <span class="cells">${s.gridCells ? `${esc(s.gridCells)} IMD grid cells` : ""}</span>
+          </div>
+        </div>
+        ${sideMap}
+      </a>`;
+    }).join("");
+  }
+
+  function renderCompareTable() {
+    let rows = [...published];
+    if (ui.tableCol) {
+      rows.sort((a, b) => {
+        const av = a[ui.tableCol], bv = b[ui.tableCol];
+        if (typeof av === "string" || typeof bv === "string") {
+          return String(av ?? "").localeCompare(String(bv ?? "")) * ui.tableDir;
+        }
+        return ((av ?? -Infinity) - (bv ?? -Infinity)) * ui.tableDir;
+      });
+    }
+    compareBody.innerHTML = rows.map(s => {
+      const rCls = s.monsoonSig === false
+        ? "val-ns"
+        : (s.monsoonChangePct < 0 ? "val-dry" : s.monsoonChangePct > 0 ? "val-wet" : "");
+      const rText = (s.monsoonChangeLabel ?? "–") + (s.monsoonSig ? "*" : "");
+      const tCls = (s.tempChangeC ?? 0) > 0 ? "val-warm" : "";
+      return `<tr>
+        <td><a class="row-link" href="${esc(s.href)}">${esc(s.name)}</a></td>
+        <td>${esc(s.region)}</td>
+        <td>${s.gridCells != null ? esc(s.gridCells) : "–"}</td>
+        <td class="${rCls}">${esc(rText)}</td>
+        <td>${esc(s.wetSpell ?? "–")}</td>
+        <td class="${tCls}">${esc(s.tempChangeLabel ?? "–")}</td>
+        <td>${esc(s.rainPeriod)}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  function renderPlanned() {
+    if (!planned.length) {
+      plannedWrap.hidden = true;
+      return;
+    }
+    plannedWrap.hidden = false;
+    plannedList.innerHTML = planned.map(s =>
+      `<span class="planned-chip">${esc(s.name)}${s.region ? `<em>${esc(s.region)}</em>` : ""}</span>`
+    ).join("");
+  }
+
+  /* Bind controls */
+  searchEl.addEventListener("input", () => {
+    ui.query = searchEl.value;
+    renderCards();
+  });
+  regionSel.addEventListener("change", () => {
+    ui.region = regionSel.value;
+    renderRegionTabs();
+    renderCards();
+  });
+  sortSel.addEventListener("change", () => {
+    ui.sort = sortSel.value;
+    renderCards();
+  });
+  document.getElementById("reset-filters").addEventListener("click", () => {
+    ui.query = "";
+    ui.region = "all";
+    ui.sort = "default";
+    searchEl.value = "";
+    regionSel.value = "all";
+    sortSel.value = "default";
+    renderRegionTabs();
+    renderCards();
+  });
+
+  document.querySelectorAll("thead th button[data-col]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const col = btn.dataset.col;
+      if (ui.tableCol === col) ui.tableDir *= -1;
+      else { ui.tableCol = col; ui.tableDir = col === "name" || col === "region" ? 1 : -1; }
+      renderCompareTable();
+    });
+  });
+
+  renderRegionTabs();
+  renderCards();
+  renderCompareTable();
+  renderPlanned();
+})();
+</script>
 </body>
 </html>

@@ -1,5 +1,10 @@
 __pycache__/
 *.nc
 data/
+data_*/
 _clipped/
 _raw*/
+_geo_cache/
+.venv/
+analysis/kerala.json
+analysis/himachal.json

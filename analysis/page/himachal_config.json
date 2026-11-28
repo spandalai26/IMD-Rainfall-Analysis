@@ -1,0 +1,14 @@
+{
+  "pageTitle": "Himachal Pradesh Climate Record",
+  "ogTitle": "Himachal's winters are losing their frost, and its monsoon has dried",
+  "metaDesc": "Himachal Pradesh precipitation (1901–2025) and temperature (1951–2025) trends by season from IMD gridded daily data, including winter frost days and monsoon spells.",
+  "seasons": [
+    { "k": "winter", "n": "Winter", "short": "Winter", "ml": "Western Disturbances", "months": "Jan–Feb" },
+    { "k": "premonsoon", "n": "Pre-monsoon", "short": "Pre-monsoon", "ml": "", "months": "Mar–May" },
+    { "k": "monsoon", "n": "South-west monsoon", "short": "SW monsoon", "ml": "", "months": "Jun–Sep" },
+    { "k": "postmonsoon", "n": "Post-monsoon", "short": "Post-monsoon", "ml": "", "months": "Oct–Dec" }
+  ],
+  "defaultExplorer": { "season": "winter", "index": "wet_days" },
+  "defaultMap": "winter.prcptot",
+  "tempIndices": ["tmax_mean", "tmin_mean", "dtr", "txx", "tnn", "tx90p", "tn10p", "fd"]
+}
