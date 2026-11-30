@@ -1,0 +1,18 @@
+[project]
+name = "imd-rainfall-analysis"
+version = "0.1.0"
+description = "State-by-state seasonal rainfall and temperature trend analyses from IMD gridded daily data."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "geopandas",
+    "imdlib",
+    "netCDF4",
+    "numpy",
+    "pandas",
+    "pymannkendall",
+    "requests",
+    "scipy",
+    "shapely",
+    "xarray",
+]
