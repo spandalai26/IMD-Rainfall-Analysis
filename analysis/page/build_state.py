@@ -14,6 +14,11 @@ import re
 import sys
 from pathlib import Path
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 SEASON_DAYS = {"winter": 59, "premonsoon": 92, "monsoon": 122, "postmonsoon": 92}
 
 

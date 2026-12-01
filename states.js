@@ -14,6 +14,10 @@
  *
  * Regions: "South" | "West" | "North" | "Central" | "East" | "North-East"
  * Status:  "published" (links to href) | "planned" (listed in upcoming section)
+ *
+ * Optional `outline`:
+ *   Simplified SVG silhouette `{ viewBox: "0 0 W H", path: "M..." }` derived from
+ *   `analysis/<slug>_outline.json`. If omitted, the card renders cleanly without one.
  */
 window.IMD_STATES = [
   {

@@ -55,6 +55,9 @@ def validate_and_merge(slug: str, data_dir: Path) -> None:
             print(" ", err, file=sys.stderr)
         sys.exit(1)
 
+    # Load and validate daily coverage for ALL variables before writing any NetCDF
+    ready = []
+    day_errors = []
     for var, stem, files, y0, y1 in plan:
         datasets = []
         for f in files:
@@ -62,7 +65,6 @@ def validate_and_merge(slug: str, data_dir: Path) -> None:
                 datasets.append(ds_yr.load())
         ds = xr.concat(datasets, dim="time").sortby("time")
 
-        # Verify every calendar year has full daily coverage
         times = pd.DatetimeIndex(ds.time.values)
         bad_days = []
         for y in range(y0, y1 + 1):
@@ -71,14 +73,25 @@ def validate_and_merge(slug: str, data_dir: Path) -> None:
             if actual_days != expected_days:
                 bad_days.append(f"{y} ({actual_days}/{expected_days} days)")
         if bad_days:
-            print(f"ERROR: {var} has incomplete years: {', '.join(bad_days)}", file=sys.stderr)
-            sys.exit(1)
+            day_errors.append(f"{var}: incomplete years {', '.join(bad_days)}")
+        else:
+            ready.append((var, stem, ds, len(files), y0, y1))
 
-        for old in data_dir.glob(f"{stem}_*.nc"):
-            old.unlink()
+    if day_errors:
+        print("ERROR: Refusing to combine NetCDF files due to incomplete daily coverage:", file=sys.stderr)
+        for err in day_errors:
+            print(" ", err, file=sys.stderr)
+        sys.exit(1)
+
+    for var, stem, ds, n_files, y0, y1 in ready:
         out = data_dir / f"{stem}_{y0}_{y1}.nc"
-        ds.to_netcdf(out, encoding={var: {"zlib": True, "complevel": 4}})
-        print(var, len(files), "files ->", out.name, f"{out.stat().st_size/1e6:.1f} MB")
+        tmp = data_dir / f".{out.name}.part"
+        ds.to_netcdf(tmp, encoding={var: {"zlib": True, "complevel": 4}})
+        for old in data_dir.glob(f"{stem}_*.nc"):
+            if old != out:
+                old.unlink()
+        tmp.replace(out)
+        print(var, n_files, "files ->", out.name, f"{out.stat().st_size/1e6:.1f} MB")
 
 
 if __name__ == "__main__":
