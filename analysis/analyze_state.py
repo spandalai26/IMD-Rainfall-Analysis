@@ -103,9 +103,12 @@ def rain_indices(pr: xr.DataArray) -> dict:
 def temp_indices(tx, tn, tx90, tn10) -> dict:
     """tx, tn: (time, ...) one season one year; tx90/tn10 thresholds (...)."""
     x, n = tx.values, tn.values
+    valid_x = ~np.isnan(x)
     valid_n = ~np.isnan(n)
     allnan_n = ~valid_n.any(0)
-    fd = np.where(allnan_n, np.nan, ((n <= 0.0) & valid_n).sum(0).astype(float))
+    fd = np.where(allnan_n, np.nan, ((n < 0.0) & valid_n).sum(0).astype(float))
+    tx90_hit = np.where(valid_x, (x > tx90).astype(float), np.nan)
+    tn10_hit = np.where(valid_n, (n < tn10).astype(float), np.nan)
     with np.errstate(invalid="ignore"):
         return {
             "tmax_mean": np.nanmean(x, 0),
@@ -114,8 +117,8 @@ def temp_indices(tx, tn, tx90, tn10) -> dict:
             "txx": np.nanmax(x, 0),
             "tnx": np.nanmax(n, 0),
             "tnn": np.nanmin(n, 0),
-            "tx90p": 100 * np.nanmean(x > tx90, 0),
-            "tn10p": 100 * np.nanmean(n < tn10, 0),
+            "tx90p": 100 * np.nanmean(tx90_hit, 0),
+            "tn10p": 100 * np.nanmean(tn10_hit, 0),
             "fd": fd,
         }
 
@@ -224,7 +227,10 @@ def summarize(df, early, recent, pct=True, windows=None):
             r = period_mean(g[["year", m]], *recent)[m]
             rec[f"{m}_early"] = float(e)
             rec[f"{m}_recent"] = float(r)
-            rec[f"{m}_change"] = float((r - e) / e * 100) if pct and e else float(r - e)
+            if pct:
+                rec[f"{m}_change"] = float((r - e) / e * 100) if (e and np.isfinite(e)) else None
+            else:
+                rec[f"{m}_change"] = float(r - e)
             for label, (lo, hi) in (windows or {}).items():
                 gg = g[(g.year >= lo) & (g.year <= hi)]
                 t = trend(gg[m].values, gg.year.values)

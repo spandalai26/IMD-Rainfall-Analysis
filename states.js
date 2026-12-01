@@ -7,12 +7,13 @@
  *   - Region filter, live search, and sorting
  *   - Cross-state comparison table
  *
+ * `build_state.py` automatically prints and cross-checks `gridCells`,
+ * `monsoonChangePct`, `monsoonSig`, `wetSpell`, and `tempChangeC` (day-weighted
+ * annual mean temperature change, 1951–80 → 1996–2025) against each state's
+ * computed JSON so catalog figures stay consistent across states.
+ *
  * Regions: "South" | "West" | "North" | "Central" | "East" | "North-East"
  * Status:  "published" (links to href) | "planned" (listed in upcoming section)
- *
- * Optional `outline`:
- *   Simplified SVG vector outline `{ viewBox: "0 0 W H", path: "M..." }`.
- *   If omitted, the card renders cleanly without one.
  */
 window.IMD_STATES = [
   {
@@ -31,8 +32,8 @@ window.IMD_STATES = [
     monsoonChangeLabel: "−11%",
     monsoonSig: true,
     wetSpell: "39 → 28 days",
-    tempChangeC: 0.9,
-    tempChangeLabel: "+0.9°C* (monsoon day)",
+    tempChangeC: 0.65,
+    tempChangeLabel: "+0.65°C",
     stats: [
       { value: "−11%", label: "SW monsoon rain", tone: "dry" },
       { value: "39 → 28", label: "Longest wet spell (days)", tone: "dry" },
@@ -54,16 +55,16 @@ window.IMD_STATES = [
     gridCells: 95,
     headline: "Himachal's winters are losing their frost, and its monsoon has dried",
     summary:
-      "South-west monsoon rainfall has fallen 13% and heavy-rain days 19% since 1901–1950. Winter precipitation looks flat over the full century but wet spells have shortened since 1951—while winter nights have warmed and frost days have dropped 42%.",
+      "South-west monsoon rainfall has fallen 13% and heavy-rain days 19% since 1901–1950. Winter precipitation looks flat over the full century but wet spells have shortened since 1951—while winter nights have warmed and frost days on the 1° grid have dropped 42%.",
     monsoonChangePct: -13,
     monsoonChangeLabel: "−13%",
     monsoonSig: true,
     wetSpell: "15 → 13 days",
-    tempChangeC: 0.6,
-    tempChangeLabel: "+0.6°C* (winter night)",
+    tempChangeC: 0.37,
+    tempChangeLabel: "+0.37°C",
     stats: [
       { value: "−13%", label: "SW monsoon rain", tone: "dry" },
-      { value: "−42%", label: "Winter frost days", tone: "warm" },
+      { value: "−42%", label: "Winter frost days (1° grid)", tone: "warm" },
       { value: "+0.6°C", label: "Winter night-time min", tone: "warm" },
     ],
     outline: {

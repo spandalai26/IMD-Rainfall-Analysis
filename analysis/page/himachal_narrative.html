@@ -7,7 +7,7 @@
 
 <div class="stats">
   <div class="stat"><b>−13%</b><span>South-west monsoon rainfall, 816 mm to 709 mm per season</span></div>
-  <div class="stat"><b>−42%</b><span>Winter frost days (min ≤ 0°C), 3.8 to 2.2 days per season</span></div>
+  <div class="stat"><b>−42%</b><span>Winter frost days (min &lt; 0°C), 3.7 to 2.2 days per season</span></div>
   <div class="stat"><b>+0.6°C</b><span>Winter night-time minimum (+0.8°C in post-monsoon)</span></div>
   <div class="stat"><b>15 → 13</b><span>Days in the longest monsoon wet spell, per location</span></div>
 </div>
@@ -28,7 +28,7 @@
 <section class="prose">
   <h2>Winter and the snow season: fewer frost nights, shorter storms since 1951</h2>
   <p>Measured against 1901–1950, winter precipitation averages 164 mm in 1991–2025 versus 158 mm in the early century (+3.5%, not significant). That full-record comparison hides a pronounced mid-century peak: winters averaged 229 mm in the 1950s and 186 mm in the 1980s before sliding downward. Since 1951, winter wet days have fallen by 0.69 days per decade (p = 0.003), and the longest unbroken winter wet spell has shortened by 0.31 days per decade (p &lt; 0.001). The 2020s so far (2020–2025) are the driest winter decade on record at 123 mm, and winter 2018 (54 mm) ranks as the second-driest since 1901, behind only 1902 (36 mm).</p>
-  <p>Even more consequential for snow is what has happened to winter temperatures. Between 1951–1980 and 1996–2025, mean winter night-time minimums rose by 0.60°C (from 4.0°C to 4.6°C on the 1° grid, p = 0.014), while the coldest night of winter warmed by 0.75°C (from −0.04°C to +0.71°C, p = 0.004). Frost days—nights dropping to 0°C or below—fell 42%, from 3.8 days per winter to 2.2 (p = 0.0008), and hit zero across the 1° grid in winter 2025. Cold nights below the 1961–1990 10th percentile fell from 8.5% to 5.1%.</p>
+  <p>Even more consequential for snow is what has happened to winter temperatures. Between 1951–1980 and 1996–2025, mean winter night-time minimums rose by 0.60°C (from 4.0°C to 4.6°C on the 1° grid, p = 0.014), while the coldest night of winter warmed by 0.75°C (from −0.04°C to +0.71°C, p = 0.004). Frost days—nights dropping below 0°C—fell 42%, from 3.7 days per winter to 2.2 (p = 0.0009), and hit zero across the 1° grid in winter 2025. Cold nights below the 1961–1990 10th percentile fell from 8.5% to 5.1%.</p>
   <p>IMD's 0.25° precipitation grid measures liquid-equivalent depth rather than separating rain from snow, and its 1° temperature grid blends valleys with high ridges. Even so, the physical implication is direct: warmer winter nights and far fewer freezing nights push the rain–snow elevation line upward, reducing snowpack at mid-elevations even in winters when total precipitation holds near its long-run mean.</p>
 </section>
 
@@ -96,7 +96,7 @@
     <li><b>Precipitation:</b> IMD 0.25° daily gridded rainfall/precipitation, 1901–2025 (Pai et al., 2014). 95 grid cells overlap Himachal Pradesh by at least a quarter of their area; each is weighted by its area inside the state.</li>
     <li><b>Snow &amp; mountain gauge caveat:</b> IMD's gridded dataset reports liquid-equivalent precipitation from rain gauges and does not separate snow from rain. In high-altitude Himalayan districts such as Lahaul-Spiti and Kinnaur, station density is sparser than in the foothills and standard gauges can undercatch wind-blown snow, especially in the early century.</li>
     <li><b>Temperature:</b> IMD 1° daily gridded maximum and minimum, 1951–2025. 9 cells overlap Himachal Pradesh; at ~100 km resolution, each cell averages across dramatic elevation gradients, so frost-day counts reflect broad regional cold rather than individual high-altitude passes or towns.</li>
-    <li><b>Indicators:</b> seasonal versions of ETCCDI indices—wet day (≥1 mm), heavy day (≥20 mm), spells counted within each season, plus cold-season temperature indices (<code>tnn</code> coldest night, <code>tn10p</code> cold nights, and <code>fd</code> frost days with min ≤ 0°C).</li>
+    <li><b>Indicators:</b> seasonal ETCCDI-style indices—wet day (≥1 mm), heavy day (≥20 mm), spells counted within each season, plus cold-season temperature indices (<code>tnn</code> coldest night, <code>tn10p</code> cold nights, and <code>fd</code> frost days with min &lt; 0°C). Hot-day (<code>tx90p</code>) and cold-night (<code>tn10p</code>) shares use a single 1961–1990 seasonal percentile per cell rather than the standard ETCCDI 5-day moving calendar-day threshold with in-base bootstrapping—so in transitional seasons like pre-monsoon, hot-day exceedances cluster in warmer months (such as May) and slight base-period edge effects are possible.</li>
     <li><b>Trends &amp; 1951 check:</b> Sen's slope with Hamed–Rao modified Mann–Kendall significance at 5%, run over both 1901–2025 and 1951–2025. Winter wet-day and wet-spell declines emerge sharply after 1951 (p = 0.003 and p &lt; 0.001), as does post-monsoon drying (p = 0.044).</li>
     <li><b>Validation:</b> the record five-day state-average rainfall ends on 30 September 1924 (323 mm), followed by 27 September 1988 (285 mm); the 2023 monsoon peak hits 9 July (85 mm) with the five-day peak ending 13 July 2023 (216 mm), matching the dates of the 2023 Himachal floods.</li>
   </ul>

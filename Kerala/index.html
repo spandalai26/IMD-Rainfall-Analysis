@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Kerala's monsoon is breaking into shorter spells">
+<meta property="og:title" content="Kerala&#x27;s monsoon is breaking into shorter spells">
 <meta property="og:description" content="Kerala rainfall (1901–2025) and temperature (1951–2025) trends by season from IMD gridded data.">
 <meta name="twitter:card" content="summary">
 <meta name="description" content="Kerala rainfall (1901–2025) and temperature (1951–2025) trends by season from IMD gridded data.">
 <title>Kerala Climate Record</title>
+<script>try{var t=localStorage.getItem("imd-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
@@ -236,7 +237,7 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0 0; }
   <ul>
     <li><b>Rainfall:</b> IMD 0.25° daily gridded rainfall, 1901–2025, built from about 6,900 rain gauges (Pai et al., 2014). 64 grid cells overlap Kerala by at least a quarter of their area; each is weighted by its overlap.</li>
     <li><b>Temperature:</b> IMD 1° daily gridded maximum and minimum, 1951–2025. Only 9 cells overlap Kerala, several partly over the sea or Tamil Nadu, so temperature results describe the region broadly, not district detail.</li>
-    <li><b>Indicators:</b> seasonal versions of ETCCDI indices. Rainy day: at least 1 mm. Heavy-rain day: at least 20 mm. Spells are counted within each season.</li>
+    <li><b>Indicators:</b> seasonal ETCCDI-style indices. Rainy day: at least 1 mm. Heavy-rain day: at least 20 mm. Spells are counted within each season. Hot-day share (<code>tx90p</code>) uses a single 1961–1990 seasonal 90th-percentile threshold per cell rather than the standard ETCCDI 5-day moving calendar-day window with in-base bootstrapping—so in transitional seasons like pre-monsoon, exceedances cluster in the warmest month and slight base-period edge effects are possible.</li>
     <li><b>Trends:</b> Sen's slope, with significance from the Hamed–Rao modified Mann–Kendall test, which allows for autocorrelation. With dozens of tests, a few significant results at 5% are expected by chance.</li>
     <li><b>Early-record check:</b> gauge coverage was thinner in the early 1900s, which can smooth rainy-day counts and extremes. Every trend was re-run from 1951. Many full-record rainfall trends lose significance from 1951 onward, meaning part of the long-run decline reflects a wet first half of the century. The shortening of monsoon wet spells holds in both windows.</li>
     <li><b>Validation:</b> the record five-day rainfall ends on 19 July 1924 and the 2018 peak on 17 August 2018, matching the known dates of both floods.</li>
@@ -298,7 +299,7 @@ const ALL_TIDX = {
   tnn: { n: "Coldest night", u: "°C", fmtU: "°", dp: 2 },
   tx90p: { n: "Hot days (> 1961–90 90th pct)", u: "% of days", fmtU: " pts", dp: 0 },
   tn10p: { n: "Cold nights (< 1961–90 10th pct)", u: "% of days", fmtU: " pts", dp: 0 },
-  fd: { n: "Frost days (min ≤ 0°C)", u: "days", fmtU: " d", dp: 1 },
+  fd: { n: "Frost days (min < 0°C)", u: "days", fmtU: " d", dp: 1 },
 };
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs = {}, parent) => {
@@ -409,7 +410,8 @@ function seasonTotals() {
     const wrap = document.createElement("div"); wrap.className = "chart";
     const sm = SUM[s.k + ".prcptot"], tr = sm.cell_trend_full;
     const sig = tr.p < 0.05;
-    wrap.innerHTML = `<div class="panel-h"><span>${s.n} <em>${s.ml ? "· " + s.ml + " · " : "· "}${s.months}</em></span><em class="${sig ? "sig" : "ns"}">${sgn(sm.cell_change, 0)}% vs ${E[0]}–${E[1]}${sig ? "" : " · not significant"}</em></div>`;
+    const chgTxt = sm.cell_change == null ? "–" : `${sgn(sm.cell_change, 0)}% vs ${E[0]}–${E[1]}`;
+    wrap.innerHTML = `<div class="panel-h"><span>${s.n} <em>${s.ml ? "· " + s.ml + " · " : "· "}${s.months}</em></span><em class="${sig ? "sig" : "ns"}">${chgTxt}${sig ? "" : " · not significant"}</em></div>`;
     host.appendChild(wrap);
     const box = document.createElement("div"); box.style.position = "relative"; wrap.appendChild(box);
     const pts = series(R, s.k, "prcptot", "cell");
@@ -438,7 +440,8 @@ function explorer() {
   const sumEl = document.getElementById("explorer-sum");
   const line = (m, lab) => {
     const t = sm[m + "_trend_full"], t2 = sm[m + "_trend_since1951"];
-    return `<div><b>${lab}:</b> ${fmt(sm[m + "_early"])} → ${fmt(sm[m + "_recent"])} ${meta.u} (${sgn(sm[m + "_change"], 0)}%). Trend ${sgn(t.slope_decade, 2)} ${meta.u}/decade since ${DATA.meta.rain_years[0]} <span class="${t.p < 0.05 ? "sig" : "ns"}">(p ${t.p < 0.001 ? "< 0.001" : "= " + t.p.toFixed(3)})</span>; since 1951 ${sgn(t2.slope_decade, 2)} <span class="${t2.p < 0.05 ? "sig" : "ns"}">(p ${t2.p < 0.001 ? "< 0.001" : "= " + t2.p.toFixed(3)})</span></div>`;
+    const pctPart = sm[m + "_change"] == null ? "" : ` (${sgn(sm[m + "_change"], 0)}%)`;
+    return `<div><b>${lab}:</b> ${fmt(sm[m + "_early"])} → ${fmt(sm[m + "_recent"])} ${meta.u}${pctPart}. Trend ${sgn(t.slope_decade, 2)} ${meta.u}/decade since ${DATA.meta.rain_years[0]} <span class="${t.p < 0.05 ? "sig" : "ns"}">(p ${t.p < 0.001 ? "< 0.001" : "= " + t.p.toFixed(3)})</span>; since 1951 ${sgn(t2.slope_decade, 2)} <span class="${t2.p < 0.05 ? "sig" : "ns"}">(p ${t2.p < 0.001 ? "< 0.001" : "= " + t2.p.toFixed(3)})</span></div>`;
   };
   sumEl.innerHTML = line("cell", "Per cell") + line("state", "State average");
 }
@@ -513,8 +516,9 @@ function methodTable() {
     SEASONS.forEach(s => {
       const sm = SUM[s.k + "." + k];
       const cs = sm.cell_trend_full.p < 0.05, ss = sm.state_trend_full.p < 0.05;
-      const disagree = cs !== ss || Math.sign(sm.cell_change) !== Math.sign(sm.state_change);
-      const cellTxt = v => `${sgn(v, 0)}%`;
+      const signDiff = sm.cell_change != null && sm.state_change != null && Math.sign(sm.cell_change) !== Math.sign(sm.state_change);
+      const disagree = cs !== ss || signDiff;
+      const cellTxt = v => v == null ? "–" : `${sgn(v, 0)}%`;
       h += `<td class="${cs ? "sig" : "ns"}">${cellTxt(sm.cell_change)}${cs ? "*" : ""}</td><td class="${ss ? "sig" : "ns"}${disagree ? " flag" : ""}">${cellTxt(sm.state_change)}${ss ? "*" : ""}</td>`;
     });
     h += `</tr>`;
@@ -533,7 +537,12 @@ function tempPanels() {
     wrap.innerHTML = `<div class="panel-h"><span>${s.n} <em>· ${s.months}</em></span><em>max ${tag(mx.cell_trend_full)} · min ${tag(mn.cell_trend_full)}</em></div>`;
     host.appendChild(wrap);
     const box = document.createElement("div"); box.style.position = "relative"; wrap.appendChild(box);
-    const anom = idx => { const p = series(T, s.k, idx, "cell"); const b = p.filter(q => q.x >= base[0] && q.x <= base[1]); const m = b.reduce((a, q) => a + q.y, 0) / b.length; return p.map(q => ({ x: q.x, y: q.y - m })); };
+    const anom = idx => {
+      const p = series(T, s.k, idx, "cell");
+      const b = p.filter(q => q.x >= base[0] && q.x <= base[1] && q.y != null && !Number.isNaN(q.y));
+      const m = b.reduce((a, q) => a + q.y, 0) / b.length;
+      return p.map(q => ({ x: q.x, y: (q.y == null || Number.isNaN(q.y)) ? null : q.y - m }));
+    };
     const a1 = anom("tmax_mean"), a2 = anom("tmin_mean");
     chart(box, { W: 440, H: 200, unit: "°C", dp: 2, refZero: true, aria: `${s.n} temperature anomalies`,
       layers: [{ pts: a1, kind: "dots", color: "var(--s2)", opacity: 0.4 }, { pts: a2, kind: "dots", color: "var(--s1)", opacity: 0.4 },

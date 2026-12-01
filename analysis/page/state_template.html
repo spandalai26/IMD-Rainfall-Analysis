@@ -9,6 +9,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="description" content="__META_DESC__">
 <title>__PAGE_TITLE__</title>
+<script>try{var t=localStorage.getItem("imd-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
@@ -192,7 +193,7 @@ const ALL_TIDX = {
   tnn: { n: "Coldest night", u: "°C", fmtU: "°", dp: 2 },
   tx90p: { n: "Hot days (> 1961–90 90th pct)", u: "% of days", fmtU: " pts", dp: 0 },
   tn10p: { n: "Cold nights (< 1961–90 10th pct)", u: "% of days", fmtU: " pts", dp: 0 },
-  fd: { n: "Frost days (min ≤ 0°C)", u: "days", fmtU: " d", dp: 1 },
+  fd: { n: "Frost days (min < 0°C)", u: "days", fmtU: " d", dp: 1 },
 };
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs = {}, parent) => {
@@ -303,7 +304,8 @@ function seasonTotals() {
     const wrap = document.createElement("div"); wrap.className = "chart";
     const sm = SUM[s.k + ".prcptot"], tr = sm.cell_trend_full;
     const sig = tr.p < 0.05;
-    wrap.innerHTML = `<div class="panel-h"><span>${s.n} <em>${s.ml ? "· " + s.ml + " · " : "· "}${s.months}</em></span><em class="${sig ? "sig" : "ns"}">${sgn(sm.cell_change, 0)}% vs ${E[0]}–${E[1]}${sig ? "" : " · not significant"}</em></div>`;
+    const chgTxt = sm.cell_change == null ? "–" : `${sgn(sm.cell_change, 0)}% vs ${E[0]}–${E[1]}`;
+    wrap.innerHTML = `<div class="panel-h"><span>${s.n} <em>${s.ml ? "· " + s.ml + " · " : "· "}${s.months}</em></span><em class="${sig ? "sig" : "ns"}">${chgTxt}${sig ? "" : " · not significant"}</em></div>`;
     host.appendChild(wrap);
     const box = document.createElement("div"); box.style.position = "relative"; wrap.appendChild(box);
     const pts = series(R, s.k, "prcptot", "cell");
@@ -332,7 +334,8 @@ function explorer() {
   const sumEl = document.getElementById("explorer-sum");
   const line = (m, lab) => {
     const t = sm[m + "_trend_full"], t2 = sm[m + "_trend_since1951"];
-    return `<div><b>${lab}:</b> ${fmt(sm[m + "_early"])} → ${fmt(sm[m + "_recent"])} ${meta.u} (${sgn(sm[m + "_change"], 0)}%). Trend ${sgn(t.slope_decade, 2)} ${meta.u}/decade since ${DATA.meta.rain_years[0]} <span class="${t.p < 0.05 ? "sig" : "ns"}">(p ${t.p < 0.001 ? "< 0.001" : "= " + t.p.toFixed(3)})</span>; since 1951 ${sgn(t2.slope_decade, 2)} <span class="${t2.p < 0.05 ? "sig" : "ns"}">(p ${t2.p < 0.001 ? "< 0.001" : "= " + t2.p.toFixed(3)})</span></div>`;
+    const pctPart = sm[m + "_change"] == null ? "" : ` (${sgn(sm[m + "_change"], 0)}%)`;
+    return `<div><b>${lab}:</b> ${fmt(sm[m + "_early"])} → ${fmt(sm[m + "_recent"])} ${meta.u}${pctPart}. Trend ${sgn(t.slope_decade, 2)} ${meta.u}/decade since ${DATA.meta.rain_years[0]} <span class="${t.p < 0.05 ? "sig" : "ns"}">(p ${t.p < 0.001 ? "< 0.001" : "= " + t.p.toFixed(3)})</span>; since 1951 ${sgn(t2.slope_decade, 2)} <span class="${t2.p < 0.05 ? "sig" : "ns"}">(p ${t2.p < 0.001 ? "< 0.001" : "= " + t2.p.toFixed(3)})</span></div>`;
   };
   sumEl.innerHTML = line("cell", "Per cell") + line("state", "State average");
 }
@@ -407,8 +410,9 @@ function methodTable() {
     SEASONS.forEach(s => {
       const sm = SUM[s.k + "." + k];
       const cs = sm.cell_trend_full.p < 0.05, ss = sm.state_trend_full.p < 0.05;
-      const disagree = cs !== ss || Math.sign(sm.cell_change) !== Math.sign(sm.state_change);
-      const cellTxt = v => `${sgn(v, 0)}%`;
+      const signDiff = sm.cell_change != null && sm.state_change != null && Math.sign(sm.cell_change) !== Math.sign(sm.state_change);
+      const disagree = cs !== ss || signDiff;
+      const cellTxt = v => v == null ? "–" : `${sgn(v, 0)}%`;
       h += `<td class="${cs ? "sig" : "ns"}">${cellTxt(sm.cell_change)}${cs ? "*" : ""}</td><td class="${ss ? "sig" : "ns"}${disagree ? " flag" : ""}">${cellTxt(sm.state_change)}${ss ? "*" : ""}</td>`;
     });
     h += `</tr>`;
@@ -427,7 +431,12 @@ function tempPanels() {
     wrap.innerHTML = `<div class="panel-h"><span>${s.n} <em>· ${s.months}</em></span><em>max ${tag(mx.cell_trend_full)} · min ${tag(mn.cell_trend_full)}</em></div>`;
     host.appendChild(wrap);
     const box = document.createElement("div"); box.style.position = "relative"; wrap.appendChild(box);
-    const anom = idx => { const p = series(T, s.k, idx, "cell"); const b = p.filter(q => q.x >= base[0] && q.x <= base[1]); const m = b.reduce((a, q) => a + q.y, 0) / b.length; return p.map(q => ({ x: q.x, y: q.y - m })); };
+    const anom = idx => {
+      const p = series(T, s.k, idx, "cell");
+      const b = p.filter(q => q.x >= base[0] && q.x <= base[1] && q.y != null && !Number.isNaN(q.y));
+      const m = b.reduce((a, q) => a + q.y, 0) / b.length;
+      return p.map(q => ({ x: q.x, y: (q.y == null || Number.isNaN(q.y)) ? null : q.y - m }));
+    };
     const a1 = anom("tmax_mean"), a2 = anom("tmin_mean");
     chart(box, { W: 440, H: 200, unit: "°C", dp: 2, refZero: true, aria: `${s.n} temperature anomalies`,
       layers: [{ pts: a1, kind: "dots", color: "var(--s2)", opacity: 0.4 }, { pts: a2, kind: "dots", color: "var(--s1)", opacity: 0.4 },

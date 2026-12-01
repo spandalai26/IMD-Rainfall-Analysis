@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>IMD Rainfall Analysis — State Climate Records</title>
+<script>try{var t=localStorage.getItem("imd-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <meta name="description" content="State-by-state analyses of India Meteorological Department gridded daily rainfall (1901–2025) and temperature (1951–2025), season by season.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="IMD Rainfall Analysis">
@@ -760,14 +761,14 @@ footer a { color: var(--accent); }
             <th><button type="button" data-col="gridCells">0.25° cells</button></th>
             <th><button type="button" data-col="monsoonChangePct">SW monsoon rain</button></th>
             <th>Monsoon wet spell</th>
-            <th><button type="button" data-col="tempChangeC">Key warming</button></th>
+            <th><button type="button" data-col="tempChangeC">Annual mean temp</button></th>
             <th>Record</th>
           </tr>
         </thead>
         <tbody id="compare-body"></tbody>
       </table>
     </div>
-    <p class="tbl-caption">Rainfall changes compare 1991–2025 against 1901–1950; temperature changes compare 1996–2025 against 1951–1980. Asterisk (*) marks trends significant at p &lt; 0.05 under the Hamed–Rao modified Mann–Kendall test.</p>
+    <p class="tbl-caption">Rainfall changes compare 1991–2025 against 1901–1950 (per-grid-cell method; * marks trends significant at p &lt; 0.05 under Hamed–Rao Mann–Kendall). Annual mean temperature change compares 1996–2025 against 1951–1980 using the day-weighted mean of seasonal Tmax and Tmin across all four seasons.</p>
   </section>
 
   <section id="method" aria-labelledby="method-heading">
@@ -777,7 +778,7 @@ footer a { color: var(--accent); }
       <ul>
         <li><b>Rainfall:</b> IMD 0.25° daily gridded rainfall (1901–2025), interpolated from ~6,900 rain gauges across India (Pai et al., 2014). Each overlapping cell is weighted by its area inside the state boundary.</li>
         <li><b>Temperature:</b> IMD 1° daily gridded maximum and minimum temperature (1951–2025), area-weighted across cells overlapping the state.</li>
-        <li><b>Two aggregation methods:</b> Every seasonal ETCCDI indicator is computed both <em>per grid cell, then averaged</em> (preserving local spell lengths and daily extremes) and on the <em>state-average daily series</em>, exposing where area averaging alters significance.</li>
+        <li><b>Two aggregation methods:</b> Every seasonal ETCCDI-style indicator is computed both <em>per grid cell, then averaged</em> (preserving local spell lengths and daily extremes) and on the <em>state-average daily series</em>, exposing where area averaging alters significance. Percentile temperature shares (<code>tx90p</code>, <code>tn10p</code>) use a single 1961–1990 seasonal threshold per cell rather than a 5-day moving calendar-day window.</li>
         <li><b>Trend testing:</b> Sen's slope per decade with Hamed–Rao modified Mann–Kendall significance at the 5% level, checked over both the full record and 1951–2025.</li>
         <li><b>Adding another state:</b> Generate a state's report with the scripts in <code>analysis/</code>, publish it to <code>&lt;State&gt;/index.html</code>, and append one entry to <code>states.js</code>.</li>
       </ul>

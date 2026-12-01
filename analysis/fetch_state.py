@@ -16,6 +16,7 @@ from pathlib import Path
 
 import geopandas as gpd
 import imdlib
+import numpy as np
 import requests
 
 URLS = {
@@ -65,7 +66,7 @@ def clip(raw_dir: Path, clip_dir: Path, lat_slice: slice, lon_slice: slice, var:
         return "unpublished"
     ds = imdlib.open_data(var, year, year, "yearwise", str(raw_dir)).get_xarray()
     da = ds[var].sel(lat=lat_slice, lon=lon_slice)
-    da = da.where(da != SENTINEL[var]).where(da > -900)
+    da = da.where(~np.isclose(da, SENTINEL[var], atol=0.05)).where(da > -900)
     tmp = clip_dir / f".{var}_{year}.nc.part"
     da.to_dataset(name=var).to_netcdf(tmp)
     tmp.replace(out)
@@ -83,7 +84,7 @@ def main():
 
     poly = gpd.read_file(a.geo).geometry.union_all()
     minx, miny, maxx, maxy = poly.bounds
-    # Pad by 1.25 deg so 1-deg temperature grid cells overlapping the boundary are captured
+    # Round outward to whole degrees and pad by 1.0 deg so 1-deg temperature grid cells overlapping the boundary are captured
     lat_slice = slice(math.floor(miny) - 1.0, math.ceil(maxy) + 1.0)
     lon_slice = slice(math.floor(minx) - 1.0, math.ceil(maxx) + 1.0)
     print(f"State bounds: lat {miny:.2f}..{maxy:.2f}, lon {minx:.2f}..{maxx:.2f}", flush=True)
