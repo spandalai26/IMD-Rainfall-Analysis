@@ -10,11 +10,10 @@ Zero-build static climate analysis site hosted on GitHub Pages, powered by a Pyt
 - `analysis/`: Data pipeline, boundaries, and intermediate outputs (keeps the GitHub Pages root clean):
   - `analysis/fetch_boundary.py`: Pulls state polygons from DataMeet Maps (`datameet/maps`) and writes `analysis/<slug>.geojson` + simplified `analysis/<slug>_outline.json`.
   - `analysis/fetch_state.py`: Downloads yearly IMD `.grd` binaries (0.25° rainfall 1901–2025; 1° tmax/tmin 1951–2025) and clips them to the state's padded bounding box under `analysis/data_<slug>/_clipped/`.
-  - `analysis/combine_state.py`: Merges yearly clipped binaries into compressed NetCDF (`.nc`) files under `analysis/data_<slug>/`.
-  - `analysis/analyze_state.py`: Computes $\cos(\text{lat})$-adjusted area-overlap weights, seasonal ETCCDI-style indices (per-cell and area-weighted state averages, including cold-season `tnn`, `tn10p`, and `fd` frost days), Sen's slope, and Hamed–Rao modified Mann–Kendall tests, outputting `analysis/<slug>.json`.
-  - `analysis/page/state_template.html`: Reusable HTML/CSS/JS template used for Himachal Pradesh and new state reports.
+  - `analysis/combine_state.py`: Validates contiguous year & day coverage (refusing to run if any year is missing) and merges yearly clipped binaries into compressed NetCDF (`.nc`) files under `analysis/data_<slug>/`.
+  - `analysis/analyze_state.py`: Verifies contiguous years, computes $\cos(\text{lat})$-adjusted area-overlap weights, seasonal ETCCDI-style indices (per-cell and area-weighted state averages, including cold-season `tnn`, `tn10p`, and `fd` frost days), Sen's slope, and Hamed–Rao modified Mann–Kendall tests, outputting `analysis/<slug>.json`.
+  - `analysis/page/state_template.html`: Unified HTML/CSS/JS template used for all state reports (including Kerala and Himachal Pradesh).
   - `analysis/page/build_state.py`: Injects `<slug>.json`, `<slug>_outline.json`, `<slug>_narrative.html`, and `<slug>_config.json` into `analysis/page/state_template.html` to output `<StateName>/index.html`.
-  - Legacy Kerala-specific files: `analysis/fetch_robust.py`, `analysis/combine.py`, `analysis/analyze_kerala.py`, `analysis/page/template.html`, `analysis/page/narrative.html`, `analysis/page/build.py`.
 
 ## Build, Run & Test Commands
 
@@ -48,7 +47,7 @@ Zero-build static climate analysis site hosted on GitHub Pages, powered by a Pyt
 ### Python Data Pipeline
 - **Package Management:** Always use `uv` (`uv sync`, `uv add`, `uv run`) with Python 3.14 inside `.venv/`. Do not use raw `pip` or global Python interpreters.
 - **Geospatial & Statistical Rigor:** Preserve exact $\cos(\text{lat})$-adjusted area-overlap cell weighting (`geopandas`, `shapely`), NetCDF compression (`xarray`, `netCDF4`, `imdlib`), and Hamed–Rao modified Mann–Kendall + Sen's slope calculations (`pymannkendall`, `scipy`, `numpy`, `pandas`).
-- **Template & Catalog Integrity:** Never hand-edit generated `<StateName>/index.html` files for structural/UI changes—edit `analysis/page/state_template.html` (or `analysis/page/template.html` for Kerala) and regenerate via `analysis/page/build_state.py`. Always update `states.js` when adding or modifying a state report.
+- **Template & Catalog Integrity:** Never hand-edit generated `<StateName>/index.html` files for structural/UI changes—edit `analysis/page/state_template.html` (or the state's `<slug>_narrative.html` / `<slug>_config.json`) and regenerate via `analysis/page/build_state.py`. Always update `states.js` when adding or modifying a state report.
 
 ## Boundaries & Gotchas
 - Never commit raw IMD `.grd` dumps, large `.nc` archives, intermediate `analysis/<slug>.json` results, `analysis/data_*/`, `analysis/_geo_cache/`, `.venv/`, or `.env` files (verify `.gitignore` covers them).

@@ -9,6 +9,7 @@ import argparse
 import calendar
 import math
 import shutil
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -114,6 +115,24 @@ def main():
     if failures:
         for item in failures:
             print("  FAILED:", item, flush=True)
+        sys.exit(1)
+
+    # Verify no interior year gaps exist in clipped files
+    gap_errors = []
+    for v in ("rain", "tmax", "tmin"):
+        present = sorted(int(p.stem.split("_")[1]) for p in clip_dir.glob(f"{v}_*.nc"))
+        if not present:
+            gap_errors.append(f"{v}: no clipped files found")
+            continue
+        expected = set(range(START[v], max(present) + 1))
+        missing = sorted(expected - set(present))
+        if missing:
+            gap_errors.append(f"{v}: missing years {missing}")
+    if gap_errors:
+        print("ERROR: Incomplete year coverage:", flush=True)
+        for msg in gap_errors:
+            print(" ", msg, flush=True)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

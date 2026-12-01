@@ -1,21 +1,27 @@
-# Kerala climate pipeline
+# State Climate Pipeline
 
-Seasonal ETCCDI-style rainfall and temperature indices for Kerala from IMD gridded data,
-computed per grid cell and on the state-average series.
+Seasonal ETCCDI-style rainfall and temperature indices for any Indian state from IMD gridded daily data, computed both per grid cell and on the state-average series.
 
-## Run
+## Setup
 ```bash
-pip install imdlib xarray netCDF4 geopandas shapely pymannkendall
-mkdir data && cd data
-python ../fetch_robust.py --workers 3 --end 2025   # ~25 min; IMD Pune is slow
-python ../combine.py .
-cd ..
-python analyze_kerala.py data kerala.geojson kerala.json
-mkdir -p geo && cp kerala_outline.json geo/      # build.py reads geo/kerala_outline.json
-python page/build.py kerala.json                 # writes page/kerala-rain.html
+uv sync
 ```
 
-## Another state
-- Change the bounding box (`LAT`, `LON`) in `fetch_robust.py`.
-- Swap `kerala.geojson` for the state's boundary (datameet/maps States/Admin2.shp, filter on `ST_NM`).
-- Rewrite `page/narrative.html` and the map extent (`lon0/lon1/lat0/lat1`) in `page/template.html`.
+## Run for a state (example: Himachal Pradesh)
+```bash
+uv run python analysis/fetch_boundary.py "Himachal Pradesh" himachal
+uv run python analysis/fetch_state.py --geo analysis/himachal.geojson --out analysis/data_himachal --workers 5 --end 2025
+uv run python analysis/combine_state.py himachal analysis/data_himachal
+uv run python analysis/analyze_state.py himachal analysis/data_himachal analysis/himachal.geojson analysis/himachal.json
+uv run python analysis/page/build_state.py analysis/himachal.json analysis/himachal_outline.json analysis/page/himachal_narrative.html analysis/page/himachal_config.json HimachalPradesh/index.html
+```
+
+## Rebuild Kerala
+```bash
+uv run python analysis/page/build_state.py analysis/kerala.json analysis/kerala_outline.json analysis/page/kerala_narrative.html analysis/page/kerala_config.json Kerala/index.html
+```
+
+## Safeguards
+- `fetch_state.py` exits non-zero if any year fails to download or leaves an interior gap.
+- `combine_state.py` refuses to merge if any year between the expected start (`1901` rain, `1951` tmax/tmin) and the latest year is missing, or if any year has an incomplete day count.
+- `analyze_state.py` verifies contiguous calendar years before computing trends and uses time-indexed pairwise slopes if interior `NaN` values occur.

@@ -1,0 +1,20 @@
+{
+  "pageTitle": "Kerala Climate Record",
+  "ogTitle": "Kerala's monsoon is breaking into shorter spells",
+  "metaDesc": "Kerala rainfall (1901–2025) and temperature (1951–2025) trends by season from IMD gridded data.",
+  "seasons": [
+    { "k": "winter", "n": "Winter", "short": "Winter", "ml": "", "months": "Jan–Feb" },
+    { "k": "premonsoon", "n": "Pre-monsoon", "short": "Pre-monsoon", "ml": "Venal mazha", "months": "Mar–May" },
+    { "k": "monsoon", "n": "South-west monsoon", "short": "SW monsoon", "ml": "Edavapathi", "months": "Jun–Sep" },
+    { "k": "postmonsoon", "n": "North-east monsoon", "short": "NE monsoon", "ml": "Thulavarsham", "months": "Oct–Dec" }
+  ],
+  "ridx": {
+    "prcptot": { "n": "Total rain on wet days", "u": "mm" },
+    "wet_days": { "n": "Rainy days (≥1 mm)", "u": "days" },
+    "r20mm": { "n": "Heavy-rain days (≥20 mm)", "u": "days" },
+    "sdii": { "n": "Rain per wet day", "u": "mm/day" }
+  },
+  "defaultExplorer": { "season": "monsoon", "index": "cwd" },
+  "defaultMap": "monsoon.wet_days",
+  "tempIndices": ["tmax_mean", "tmin_mean", "dtr", "txx", "tnx", "tx90p"]
+}

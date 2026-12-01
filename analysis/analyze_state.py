@@ -179,6 +179,17 @@ def compute_temp(tx, tn, w):
     return pd.DataFrame(rows)
 
 
+def assert_contiguous_years(da: xr.DataArray, label: str) -> None:
+    """Refuse to compute trends if any calendar year is missing from the series."""
+    years = sorted(set(pd.DatetimeIndex(da.time.values).year))
+    if not years:
+        raise ValueError(f"{label}: dataset contains no years")
+    expected = list(range(years[0], years[-1] + 1))
+    missing = sorted(set(expected) - set(years))
+    if missing:
+        raise ValueError(f"{label}: missing years {missing}; refusing to compute skewed trends")
+
+
 def trend(y: np.ndarray, years: np.ndarray):
     m = ~np.isnan(y)
     y, years = y[m], years[m]
@@ -189,7 +200,14 @@ def trend(y: np.ndarray, years: np.ndarray):
     if not np.isfinite(p):
         r = mk.original_test(y)
         p = float(r.p)
-    return {"slope_decade": float(r.slope * 10), "p": p, "n": int(len(y))}
+    if np.all(np.diff(years) == 1):
+        slope_decade = float(r.slope * 10)
+    else:
+        # Exact time-indexed Sen's slope when interior NaNs leave uneven year gaps
+        idx_i, idx_j = np.triu_indices(len(y), k=1)
+        dt = years[idx_j] - years[idx_i]
+        slope_decade = float(np.median((y[idx_j] - y[idx_i]) / dt) * 10)
+    return {"slope_decade": slope_decade, "p": p, "n": int(len(y))}
 
 
 def period_mean(df, lo, hi):
@@ -237,6 +255,7 @@ def main(slug, data_dir, geo, out_path):
 
     rain_f = sorted(data_dir.glob(f"{slug}_rain_*.nc"))[0]
     pr = xr.open_dataset(rain_f)["rain"].load()
+    assert_contiguous_years(pr, "rain")
     pr = pr.where(pr >= 0)
     w_r = state_weights(pr, poly, 0.25, min_frac=0.25)
     print("rain cells used:", int((w_r > 0).sum()), "years", int(pr.time.dt.year.min()), int(pr.time.dt.year.max()))
@@ -280,7 +299,10 @@ def main(slug, data_dir, geo, out_path):
     if tx_f and tn_f:
         tx = xr.open_dataset(tx_f[0])["tmax"].load()
         tn = xr.open_dataset(tn_f[0])["tmin"].load()
+        assert_contiguous_years(tx, "tmax")
+        assert_contiguous_years(tn, "tmin")
         tx, tn = xr.align(tx, tn, join="inner")
+        assert_contiguous_years(tx, "aligned tmax/tmin")
         print(f"raw tmax range: {float(tx.min()):.2f}..{float(tx.max()):.2f}; raw tmin range: {float(tn.min()):.2f}..{float(tn.max()):.2f}")
         tx = tx.where((tx > -30) & (tx < 60))
         tn = tn.where((tn > -45) & (tn < 50))
