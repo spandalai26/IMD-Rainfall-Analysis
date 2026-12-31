@@ -6,6 +6,7 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="__OG_TITLE__">
 <meta property="og:description" content="__META_DESC__">
+<!--OG_DATES-->
 <meta name="twitter:card" content="summary">
 <meta name="description" content="__META_DESC__">
 <title>__PAGE_TITLE__</title>
@@ -18,17 +19,17 @@
   --page: #f4f7f5;
   --surface: #fcfcfb;
   --ink: #12201d;
-  --ink-2: #44524e;
-  --muted: #7d8a86;
-  --rule: #dde4e0;
-  --axis: #b9c4bf;
+  --ink-2: #364440;
+  --muted: #52605c;
+  --rule: #d5ded9;
+  --axis: #a9b6b0;
   --accent: #0d5f57;
-  --s1: #2a78d6;
-  --s2: #eb6834;
-  --wet: #2a78d6;
-  --dry: #d03b3b;
-  --mid: #eceeec;
-  --band: rgba(13, 95, 87, 0.07);
+  --s1: #246ec8;
+  --s2: #d65522;
+  --wet: #246ec8;
+  --dry: #c23232;
+  --mid: #e6eae7;
+  --band: rgba(13, 95, 87, 0.08);
   --display: "Courier Prime", "Courier New", monospace;
   --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
   --data: "Courier Prime", "Courier New", monospace;
@@ -36,109 +37,301 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --page: #0e1413; --surface: #151c1a; --ink: #e9efec; --ink-2: #b6c2bd; --muted: #85928d;
-    --rule: #26302d; --axis: #3a4643; --accent: #5cc2b4; --s1: #3987e5; --s2: #d95926;
-    --wet: #3987e5; --dry: #e66767; --mid: #2a3230; --band: rgba(92, 194, 180, 0.08);
+    --page: #0e1413; --surface: #151c1a; --ink: #ecf2ef; --ink-2: #c2cec9; --muted: #98a6a0;
+    --rule: #283330; --axis: #43514d; --accent: #5cc2b4; --s1: #559cf0; --s2: #eb7342;
+    --wet: #559cf0; --dry: #ee7474; --mid: #28322f; --band: rgba(92, 194, 180, 0.09);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --page: #0e1413; --surface: #151c1a; --ink: #e9efec; --ink-2: #b6c2bd; --muted: #85928d;
-  --rule: #26302d; --axis: #3a4643; --accent: #5cc2b4; --s1: #3987e5; --s2: #d95926;
-  --wet: #3987e5; --dry: #e66767; --mid: #2a3230; --band: rgba(92, 194, 180, 0.08);
+  --page: #0e1413; --surface: #151c1a; --ink: #ecf2ef; --ink-2: #c2cec9; --muted: #98a6a0;
+  --rule: #283330; --axis: #43514d; --accent: #5cc2b4; --s1: #559cf0; --s2: #eb7342;
+  --wet: #559cf0; --dry: #ee7474; --mid: #28322f; --band: rgba(92, 194, 180, 0.09);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
   margin: 0;
   background: var(--page); color: var(--ink); font: 400 1.0625rem/1.65 var(--body);
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-main { max-width: 960px; margin: 0 auto; padding-block: 1.5rem 4rem; }
+main { max-width: 960px; margin: 0 auto; padding-block: 1.4rem 4rem; }
 .topbar {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding-bottom: 0.9rem; border-bottom: 1px solid var(--rule); margin-bottom: 1.75rem;
-  font-family: var(--data); font-size: 0.85rem;
+  padding-bottom: 0.85rem; border-bottom: 1px solid var(--rule); margin-bottom: 0;
+  font-family: var(--data); font-size: 0.86rem;
 }
-.topbar a { color: var(--accent); text-decoration: none; font-weight: 500; }
+.topbar a { color: var(--accent); text-decoration: none; font-weight: 700; }
 .topbar a:hover { text-decoration: underline; }
 .theme-btn {
-  font: 500 0.8rem var(--data); color: var(--ink-2); background: var(--surface);
-  border: 1px solid var(--axis); border-radius: 5px; padding: 4px 10px; cursor: pointer;
+  font: 500 0.82rem var(--data); color: var(--ink-2); background: var(--surface);
+  border: 1px solid var(--axis); border-radius: 5px; padding: 5px 11px; cursor: pointer;
 }
 .theme-btn:hover { border-color: var(--accent); color: var(--ink); }
+.theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Sticky table of contents */
+.toc-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--page) 92%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+  margin: 0 0 1.75rem;
+  padding: 0.5rem 0;
+}
+.toc-list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 0;
+}
+.toc-list::-webkit-scrollbar { display: none; }
+.toc-label {
+  font: 700 0.72rem/1 var(--data);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  white-space: nowrap;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+.toc-link {
+  font: 500 0.8rem/1.2 var(--data);
+  color: var(--ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+}
+.toc-link:hover {
+  color: var(--ink);
+  border-color: var(--axis);
+  background: var(--surface);
+}
+.toc-link[aria-current="true"] {
+  background: var(--accent);
+  color: var(--page);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.toc-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.toc-top {
+  border-color: var(--rule);
+  background: var(--surface);
+}
+@media (max-width: 640px) {
+  .toc-label { display: none; }
+  .toc-link { font-size: 0.82rem; padding: 6px 11px; }
+}
+
 .prose { max-width: 68ch; }
 h1, h2, h3 { font-family: var(--display); font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: -0.02em; }
 h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.08; }
-h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); line-height: 1.18; margin-top: 3.5rem; }
-h3 { font-size: 1.12rem; margin-top: 2rem; }
+h2 { font-size: clamp(1.38rem, 3vw, 1.8rem); line-height: 1.18; margin-top: 3.5rem; scroll-margin-top: 3.8rem; }
+h3 { font-size: 1.12rem; margin-top: 2rem; scroll-margin-top: 3.8rem; }
+.methodbox, figure[id], section[id] { scroll-margin-top: 3.8rem; }
 p { margin: 0.9rem 0 0; }
 a { color: var(--accent); }
-.kicker, .label, .meta, figcaption, .note, table, .tabs, select, .legend, .tip { font-family: var(--data); }
-.kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.76rem; color: var(--accent); font-weight: 700; margin: 0; }
+.kicker, .label, .meta, .dateline, figcaption, .note, table, .tabs, select, .legend, .tip { font-family: var(--data); }
+.kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.78rem; color: var(--accent); font-weight: 700; margin: 0; }
 .dek { font-size: 1.15rem; line-height: 1.56; color: var(--ink-2); margin-top: 1rem; max-width: 62ch; }
-.meta { color: var(--muted); font-size: 0.82rem; margin-top: 1rem; }
+.meta { color: var(--muted); font-size: 0.85rem; line-height: 1.5; margin-top: 1rem; }
+.dateline {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+  margin-top: 0.75rem; font-size: 0.82rem; color: var(--ink-2);
+}
+.dateline time { font-weight: 700; color: var(--ink); }
+.dateline .sep { color: var(--axis); }
 .ml { font-style: italic; }
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; background: var(--rule); border-block: 1px solid var(--rule); margin-top: 2rem; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; background: var(--rule); border-block: 1px solid var(--rule); margin-top: 1.75rem; }
 .stat { background: var(--page); padding: 1rem 0.9rem; }
 .stat b { display: block; font: 700 clamp(1.35rem, 3.8vw, 1.75rem)/1.12 var(--display); color: var(--ink); white-space: nowrap; }
-.stat span { font-family: var(--data); font-size: 0.82rem; color: var(--ink-2); display: block; margin-top: 0.3rem; }
+.stat span { font-family: var(--data); font-size: 0.84rem; color: var(--ink-2); display: block; margin-top: 0.3rem; }
 figure { margin: 1.75rem 0 0; }
-figcaption { font-size: 0.82rem; color: var(--muted); margin-top: 0.6rem; max-width: 68ch; }
-.fig-title { font-family: var(--data); font-weight: 700; font-size: 0.92rem; color: var(--ink); }
-.fig-sub { font-family: var(--data); font-size: 0.82rem; color: var(--ink-2); }
-.chart { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 12px; margin-top: 0.6rem; position: relative; }
+figcaption { font-size: 0.85rem; line-height: 1.5; color: var(--muted); margin-top: 0.65rem; max-width: 68ch; }
+.fig-title { font-family: var(--data); font-weight: 700; font-size: 0.96rem; color: var(--ink); }
+.fig-sub { font-family: var(--data); font-size: 0.85rem; line-height: 1.48; color: var(--ink-2); margin-top: 0.25rem; }
+
+/* Per-figure data export & share link bar */
+.fig-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin-top: 0.65rem;
+}
+.act-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  font: 600 0.78rem/1 var(--data);
+  color: var(--ink-2); background: var(--surface);
+  border: 1px solid var(--axis); border-radius: 5px;
+  padding: 6px 10px; cursor: pointer;
+}
+.act-btn:hover { border-color: var(--accent); color: var(--accent); }
+.act-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.act-btn.is-copied {
+  background: var(--accent); border-color: var(--accent); color: var(--page);
+}
+.act-status {
+  font: 500 0.78rem/1 var(--data); color: var(--accent);
+}
+
+.chart { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 12px; margin-top: 0.65rem; position: relative; }
+@media (max-width: 640px) {
+  .chart { padding: 10px 8px 8px; }
+}
 svg { display: block; width: 100%; height: auto; overflow: visible; }
-svg text { font-family: var(--data); fill: var(--muted); font-size: 10px; }
+svg text { font-family: var(--data); fill: var(--ink-2); font-size: 11.5px; }
 .grid line { stroke: var(--rule); stroke-width: 1; }
 .axis line, .axis path { stroke: var(--axis); }
 .multi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-@media (max-width: 640px) { .multi { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .multi { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
 .multi .chart { margin-top: 0; }
-.panel-h { font-family: var(--data); font-size: 0.9rem; font-weight: 600; color: var(--ink); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.panel-h em { font-style: normal; font-weight: 400; color: var(--ink-2); }
-.controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 0.8rem; }
+.panel-h {
+  font-family: var(--data); font-size: 0.9rem; font-weight: 700; color: var(--ink);
+  display: flex; justify-content: space-between; align-items: baseline; gap: 4px 10px; flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.panel-h em { font-style: normal; font-weight: 400; color: var(--ink-2); font-size: 0.84rem; }
+@media (max-width: 640px) {
+  .panel-h { flex-direction: column; gap: 2px; font-size: 0.94rem; margin-bottom: 6px; }
+  .panel-h em { font-size: 0.85rem; }
+}
+.controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 0.85rem; }
 .tabs { display: inline-flex; border: 1px solid var(--axis); border-radius: 6px; overflow: hidden; flex-wrap: wrap; }
-.tabs button { font: 500 0.85rem var(--data); background: transparent; color: var(--ink-2); border: 0; padding: 6px 12px; cursor: pointer; }
+.tabs button { font: 500 0.86rem var(--data); background: transparent; color: var(--ink-2); border: 0; padding: 7px 12px; cursor: pointer; }
 .tabs button + button { border-left: 1px solid var(--axis); }
-.tabs button[aria-pressed="true"] { background: var(--accent); color: var(--page); }
+@media (max-width: 520px) {
+  .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .tabs button { padding: 8px 10px; text-align: center; }
+  .tabs button + button { border-left: 0; }
+  .tabs button:nth-child(2n) { border-left: 1px solid var(--axis); }
+  .tabs button:nth-child(n+3) { border-top: 1px solid var(--axis); }
+}
+.tabs button[aria-pressed="true"] { background: var(--accent); color: var(--page); font-weight: 700; }
 .tabs button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-select { font-size: 0.9rem; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--axis); background: var(--surface); color: var(--ink); max-width: 100%; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.85rem; color: var(--ink-2); margin-top: 0.5rem; }
-.legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 6px; }
+select { font-size: 0.9rem; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--axis); background: var(--surface); color: var(--ink); max-width: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.86rem; color: var(--ink-2); margin-top: 0.55rem; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 2.2px solid; vertical-align: middle; margin-right: 6px; }
 .legend i.dash { border-top-style: dashed; }
 .legend i.sw { width: 12px; height: 12px; border: 0; border-radius: 2px; }
-.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 6px 9px; font-size: 0.8rem; color: var(--ink); box-shadow: 0 4px 14px rgba(0,0,0,0.12); white-space: nowrap; z-index: 2; }
-.tip b { font-weight: 600; }
-.tbl-wrap { overflow-x: auto; margin-top: 0.8rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
-table { border-collapse: collapse; width: 100%; font-size: 0.78rem; font-variant-numeric: tabular-nums; min-width: 640px; }
-th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; }
-thead th { color: var(--ink-2); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 7px 10px; font-size: 0.82rem; color: var(--ink); box-shadow: 0 4px 14px rgba(0,0,0,0.14); white-space: nowrap; z-index: 5; }
+.tip b { font-weight: 700; }
+.tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 0.85rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 0.8rem; font-variant-numeric: tabular-nums; min-width: 640px; }
+th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; background: var(--surface); }
+th:first-child, td:first-child {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--surface);
+  border-right: 1px solid var(--rule);
+  box-shadow: 3px 0 6px -4px rgba(0, 0, 0, 0.14);
+}
+thead th { color: var(--ink-2); font-weight: 700; }
 thead tr.grp th { border-bottom: 0; color: var(--ink); }
+tbody tr:last-child td { border-bottom: 0; }
 td.flag { box-shadow: inset 3px 0 0 var(--s2); }
-.sig { font-weight: 600; color: var(--ink); }
+.sig { font-weight: 700; color: var(--ink); }
 .ns { color: var(--muted); }
-.methodbox { border: 1px solid var(--rule); background: var(--surface); border-radius: 6px; padding: 1rem 1.2rem; margin-top: 1.5rem; }
-.methodbox h3 { margin-top: 0; font-size: 1.05rem; }
-.methodbox ul { margin: 0.5rem 0 0; padding-left: 1.2rem; }
-.methodbox li { margin-top: 0.35rem; }
-.note { font-size: 0.85rem; color: var(--ink-2); }
+
+/* Dedicated limitations callouts & method box */
+.limit-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 1.25rem;
+}
+@media (max-width: 680px) { .limit-list { grid-template-columns: minmax(0, 1fr); } }
+.limit-card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--accent);
+  border-radius: 6px;
+  padding: 1rem 1.1rem;
+}
+.limit-card h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+.limit-card p {
+  margin: 0.5rem 0 0;
+  font-size: 0.94rem;
+  line-height: 1.56;
+  color: var(--ink-2);
+}
+
+.methodbox { border: 1px solid var(--rule); background: var(--surface); border-radius: 6px; padding: 1.15rem 1.3rem; margin-top: 2rem; }
+.methodbox h3 { margin-top: 0; font-size: 1.08rem; }
+.methodbox ul { margin: 0.55rem 0 0; padding-left: 1.2rem; }
+.methodbox li { margin-top: 0.4rem; color: var(--ink-2); }
+.methodbox li b { color: var(--ink); }
+
+/* ETCCDI plain-language glossary */
+.glossary-section { margin-top: 3.5rem; }
+.glossary-intro { max-width: 68ch; color: var(--ink-2); font-size: 0.98rem; margin-top: 0.65rem; }
+.glossary-group-h {
+  font: 700 0.8rem/1.2 var(--data);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin: 1.5rem 0 0.7rem;
+}
+.glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin: 0;
+}
+@media (max-width: 680px) { .glossary-grid { grid-template-columns: minmax(0, 1fr); } }
+.glossary-item {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 0.85rem 1rem;
+}
+.glossary-item dt {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  font-family: var(--data); font-weight: 700; font-size: 0.9rem; color: var(--ink);
+}
+.glossary-item dt .g-code {
+  font-size: 0.76rem; font-weight: 600; color: var(--muted);
+  background: var(--mid); padding: 1px 6px; border-radius: 4px;
+}
+.glossary-item dd {
+  margin: 0.4rem 0 0;
+  font-size: 0.92rem; line-height: 1.52; color: var(--ink-2);
+}
+
+.note { font-size: 0.87rem; line-height: 1.52; color: var(--ink-2); }
 .mapwrap { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 20px; align-items: start; }
 @media (max-width: 680px) { .mapwrap { grid-template-columns: minmax(0, 1fr); } }
 .cell:hover { stroke: var(--ink); stroke-width: 1.5; }
-code { font-family: var(--data); font-size: 0.9em; background: var(--mid); padding: 1px 5px; border-radius: 4px; }
+code { font-family: var(--data); font-size: 0.9em; background: var(--mid); padding: 1px 5px; border-radius: 4px; color: var(--ink); }
 hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0 0; }
-@media (prefers-reduced-motion: no-preference) { .tabs button { transition: background .15s; } }
+@media (prefers-reduced-motion: no-preference) { .tabs button, .toc-link, .act-btn { transition: background .15s, border-color .15s, color .15s; } }
 </style>
 </head>
 <body>
-<main>
+<main id="top">
   <nav class="topbar" aria-label="Breadcrumb">
-    <a href="../">← All states</a>
+    <a href="../">← IMD Rainfall Analysis</a>
     <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle color theme">Theme</button>
+  </nav>
+  <nav class="toc-bar" id="toc-bar" aria-label="Report sections" hidden>
+    <div class="toc-list" id="toc-list"></div>
   </nav>
 <!--NARRATIVE-->
 </main>
@@ -172,29 +365,89 @@ themeBtn.addEventListener("click", () => {
   renderAll();
 });
 
+const STATE_SLUG = (CONFIG.slug || CONFIG.pageTitle || "state")
+  .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
 const SEASONS = CONFIG.seasons;
 const RIDX = {
-  prcptot: { n: "Total precipitation on wet days", u: "mm" },
-  wet_days: { n: "Wet days (≥1 mm)", u: "days" },
-  r20mm: { n: "Heavy-precip days (≥20 mm)", u: "days" },
-  rx1day: { n: "Wettest day", u: "mm" },
-  rx5day: { n: "Wettest 5 days", u: "mm" },
-  sdii: { n: "Precipitation per wet day", u: "mm/day" },
-  cwd: { n: "Longest wet spell", u: "days" },
-  cdd: { n: "Longest dry spell", u: "days" },
-  ...(CONFIG.ridx || {}),
+  prcptot: {
+    n: "Total precipitation on wet days", u: "mm",
+    desc: "Total rainfall (or liquid-equivalent precipitation) accumulated across all wet days (≥1 mm) in the season. Shows whether a season is getting wetter or drier overall."
+  },
+  wet_days: {
+    n: "Wet days (≥1 mm)", u: "days",
+    desc: "Number of days in the season recording at least 1 mm of rain. Measures how frequently it rains, independent of how heavy each downpour is."
+  },
+  r20mm: {
+    n: "Heavy-precip days (≥20 mm)", u: "days",
+    desc: "Count of days with at least 20 mm of rain—heavy downpours that drive runoff, soil saturation, and local waterlogging."
+  },
+  rx1day: {
+    n: "Wettest day", u: "mm",
+    desc: "The single highest 24-hour rainfall total recorded in the season. Tracks peak daily cloudburst and flash-flood intensity."
+  },
+  rx5day: {
+    n: "Wettest 5 days", u: "mm",
+    desc: "The largest cumulative rainfall over any 5 consecutive days in the season. Closely linked to river flooding and landslides caused by multi-day storms."
+  },
+  sdii: {
+    n: "Precipitation per wet day", u: "mm/day",
+    desc: "Simple Daily Intensity Index: total seasonal rainfall divided by the number of wet days. Reveals whether each rainy day is becoming heavier even when total rain stays flat."
+  },
+  cwd: {
+    n: "Longest wet spell", u: "days",
+    desc: "The longest unbroken streak of consecutive wet days (≥1 mm) in the season. Captures whether rains arrive in sustained multi-week runs or short, broken bursts."
+  },
+  cdd: {
+    n: "Longest dry spell", u: "days",
+    desc: "The longest unbroken stretch of dry days (<1 mm) within the season. Tracks mid-season monsoon breaks and drought stress for crops."
+  },
 };
+if (CONFIG.ridx) {
+  for (const [k, v] of Object.entries(CONFIG.ridx)) {
+    RIDX[k] = { ...(RIDX[k] || {}), ...v };
+  }
+}
+
 const ALL_TIDX = {
-  tmax_mean: { n: "Mean daily maximum", u: "°C", fmtU: "°", dp: 2 },
-  tmin_mean: { n: "Mean daily minimum", u: "°C", fmtU: "°", dp: 2 },
-  dtr: { n: "Day–night range", u: "°C", fmtU: "°", dp: 2 },
-  txx: { n: "Hottest day", u: "°C", fmtU: "°", dp: 2 },
-  tnx: { n: "Warmest night", u: "°C", fmtU: "°", dp: 2 },
-  tnn: { n: "Coldest night", u: "°C", fmtU: "°", dp: 2 },
-  tx90p: { n: "Hot days (> 1961–90 90th pct)", u: "% of days", fmtU: " pts", dp: 0 },
-  tn10p: { n: "Cold nights (< 1961–90 10th pct)", u: "% of days", fmtU: " pts", dp: 0 },
-  fd: { n: "Frost days (min < 0°C)", u: "days", fmtU: " d", dp: 1 },
+  tmax_mean: {
+    n: "Mean daily maximum", u: "°C", fmtU: "°", dp: 2,
+    desc: "Average afternoon high temperature across the season. Reflects daytime heat exposure and solar heating."
+  },
+  tmin_mean: {
+    n: "Mean daily minimum", u: "°C", fmtU: "°", dp: 2,
+    desc: "Average early-morning low temperature across the season. Tracks night-time cooling—or lack of relief during warm nights."
+  },
+  dtr: {
+    n: "Day–night range", u: "°C", fmtU: "°", dp: 2,
+    desc: "Average gap between each day's high and night-time low (Tmax − Tmin). Widens when days warm faster than nights, and narrows when nights warm faster."
+  },
+  txx: {
+    n: "Hottest day", u: "°C", fmtU: "°", dp: 2,
+    desc: "The single highest daytime maximum temperature recorded during the season—a direct measure of peak heatwaves."
+  },
+  tnx: {
+    n: "Warmest night", u: "°C", fmtU: "°", dp: 2,
+    desc: "The highest night-time minimum temperature of the season. Warm nights raise heat stress because bodies and buildings cannot cool overnight."
+  },
+  tnn: {
+    n: "Coldest night", u: "°C", fmtU: "°", dp: 2,
+    desc: "The lowest night-time minimum temperature recorded in the season. Shows how much the harshest winter cold is moderating."
+  },
+  tx90p: {
+    n: "Hot days (> 1961–90 90th pct)", u: "% of days", fmtU: " pts", dp: 0,
+    desc: "Share of seasonal days hotter than the top 10% threshold of 1961–1990. Shows how often what used to be an unusually hot day now occurs."
+  },
+  tn10p: {
+    n: "Cold nights (< 1961–90 10th pct)", u: "% of days", fmtU: " pts", dp: 0,
+    desc: "Share of seasonal nights colder than the bottom 10% threshold of 1961–1990. Falling values indicate genuinely cold nights are disappearing."
+  },
+  fd: {
+    n: "Frost days (min < 0°C)", u: "days", fmtU: " d", dp: 1,
+    desc: "Count of days when the daily minimum temperature drops below freezing (0°C). Critical for snowpack retention and temperate orchards."
+  },
 };
+
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs = {}, parent) => {
   const e = document.createElementNS(NS, tag);
@@ -209,6 +462,114 @@ const sgn = (v, d = 1) => {
   if (Number(abs) === 0) return abs;
   return (v > 0 ? "+" : "−") + abs;
 };
+
+/* CSV download helper (100% client-side & file://-compatible) */
+function csvCell(v) {
+  if (v == null || Number.isNaN(v)) return "";
+  const s = String(v);
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+function downloadCSV(filename, headers, rows) {
+  const lines = [headers.map(csvCell).join(",")];
+  for (const row of rows) lines.push(row.map(csvCell).join(","));
+  const blob = new Blob(["\uFEFF" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* Shareable link builder & clipboard copy helper */
+function buildShareUrl(hashId, params = {}) {
+  const base = window.location.href.split(/[?#]/)[0];
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v != null && v !== "") sp.set(k, String(v));
+  }
+  const qs = sp.toString();
+  return base + (qs ? "?" + qs : "") + (hashId ? "#" + hashId : "");
+}
+function syncUrlState(params) {
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    for (const [k, v] of Object.entries(params)) {
+      if (v == null || v === "") sp.delete(k);
+      else sp.set(k, String(v));
+    }
+    const qs = sp.toString();
+    const next = window.location.pathname + (qs ? "?" + qs : "") + window.location.hash;
+    window.history.replaceState(null, "", next);
+  } catch {}
+}
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try { await navigator.clipboard.writeText(text); return true; } catch {}
+  }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch { return false; }
+}
+function mountFigActions(figEl, figId, buttons) {
+  if (!figEl) return;
+  figEl.id = figId;
+  let bar = figEl.querySelector(".fig-actions");
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.className = "fig-actions";
+    const cap = figEl.querySelector("figcaption");
+    if (cap) figEl.insertBefore(bar, cap);
+    else figEl.appendChild(bar);
+  }
+  bar.innerHTML = "";
+  const status = document.createElement("span");
+  status.className = "act-status";
+  status.setAttribute("aria-live", "polite");
+
+  buttons.forEach(cfg => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "act-btn";
+    btn.textContent = cfg.label;
+    if (cfg.aria) btn.setAttribute("aria-label", cfg.aria);
+    btn.addEventListener("click", async () => {
+      if (cfg.kind === "share") {
+        const url = cfg.getUrl();
+        const ok = await copyText(url);
+        const orig = cfg.label;
+        btn.classList.add("is-copied");
+        btn.textContent = ok ? "Copied link!" : "Link ready";
+        status.textContent = ok ? "Shareable URL copied to clipboard." : url;
+        setTimeout(() => {
+          btn.classList.remove("is-copied");
+          btn.textContent = orig;
+          if (ok) status.textContent = "";
+        }, 2000);
+      } else {
+        cfg.onClick();
+      }
+    });
+    bar.appendChild(btn);
+  });
+  bar.appendChild(status);
+}
+
+const R = DATA.rain_series, T = DATA.temp_series || [];
+const SUM = Object.fromEntries(DATA.rain_summary.map(s => [s.season + "." + s.index, s]));
+const TSUM = Object.fromEntries((DATA.temp_summary || []).map(s => [s.season + "." + s.index, s]));
+const E = DATA.meta.early, RC = DATA.meta.recent;
 
 function series(rows, season, index, method) {
   return rows.filter(r => r.season === season && r.index === index)
@@ -239,50 +600,89 @@ function placeTip(tip, box, px, py, html) {
 
 function chart(box, opts) {
   box.innerHTML = "";
-  const W = opts.W || 900, H = opts.H || 300, m = { t: 14, r: 14, b: 26, l: 44 };
+  const isMobile = window.innerWidth <= 640;
+  const measuredW = Math.round(box.clientWidth || 0);
+  const W = isMobile ? Math.max(300, measuredW || 340) : (opts.W || 900);
+  const H = isMobile ? (opts.mobileH || Math.max(255, opts.H || 255)) : (opts.H || 300);
+  const fs = isMobile ? 12 : 11.5;
+
   const all = opts.layers.flatMap(l => l.pts).filter(p => p.y != null && !Number.isNaN(p.y));
   const xs = all.map(p => p.x), ys = all.map(p => p.y);
   const x0 = opts.x0 ?? Math.min(...xs), x1 = opts.x1 ?? Math.max(...xs);
   let y0 = opts.zero ? Math.min(0, ...ys) : Math.min(...ys), y1 = Math.max(...ys);
   const pad = (y1 - y0) * 0.08 || 1; if (!opts.zero) y0 -= pad; y1 += pad;
-  const yt = niceTicks(y0, y1, opts.yticks || 4); y0 = Math.min(y0, yt[0]); y1 = Math.max(y1, yt[yt.length - 1]);
+  const yt = niceTicks(y0, y1, opts.yticks || 4);
+  y0 = Math.min(y0, yt[0]); y1 = Math.max(y1, yt[yt.length - 1]);
+
+  const yLabels = yt.map(v => v.toLocaleString());
+  const maxYChars = Math.max(...yLabels.map(s => s.length), 3);
+  const hasTopLabel = Boolean((opts.bands && opts.bands.length) || opts.unit);
+  const m = {
+    t: hasTopLabel ? (isMobile ? 24 : 22) : 14,
+    r: isMobile ? 12 : 16,
+    b: isMobile ? 34 : 30,
+    l: Math.max(46, Math.round(maxYChars * fs * 0.68 + 14)),
+  };
+
   const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r);
   const Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opts.aria || "" }, box);
+
   for (const b of opts.bands || []) {
     el("rect", { x: X(b[0] - 0.5), y: m.t, width: X(b[1] + 0.5) - X(b[0] - 0.5), height: H - m.t - m.b, fill: "var(--band)" }, svg);
-    const tx = el("text", { x: X(b[0]) + 3, y: m.t + 11, "font-size": 10 }, svg); tx.textContent = b[2] || "";
+    const tx = el("text", { x: X(b[0]) + 4, y: m.t - 6, "font-size": 11, "font-weight": 700, fill: "var(--muted)" }, svg);
+    tx.textContent = b[2] || "";
   }
+  if (opts.unit && !(opts.bands && opts.bands.length)) {
+    const ut = el("text", { x: m.l, y: m.t - 6, "font-size": isMobile ? 11.5 : 11, "font-weight": 700, fill: "var(--muted)" }, svg);
+    ut.textContent = opts.unit;
+  }
+
   const g = el("g", { class: "grid" }, svg);
-  yt.forEach(v => {
-    el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }, g);
-    const t = el("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end" }, svg); t.textContent = v.toLocaleString();
+  yt.forEach((v, idx) => {
+    const yy = Y(v);
+    el("line", { x1: m.l, x2: W - m.r, y1: yy, y2: yy }, g);
+    el("line", { x1: m.l - 5, x2: m.l, y1: yy, y2: yy, stroke: "var(--axis)", "stroke-width": 1.2 }, svg);
+    const t = el("text", { x: m.l - 8, y: yy + 4, "text-anchor": "end", "font-size": fs }, svg);
+    t.textContent = yLabels[idx];
   });
-  if (opts.refZero && y0 < 0 && y1 > 0) el("line", { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), stroke: "var(--axis)", "stroke-width": 1.5 }, svg);
-  const decade = x1 - x0 > 60 ? 25 : 10;
-  for (let v = Math.ceil(x0 / decade) * decade; v <= x1; v += decade) {
-    const t = el("text", { x: X(v), y: H - 8, "text-anchor": "middle" }, svg); t.textContent = v;
+  if (opts.refZero && y0 < 0 && y1 > 0) {
+    el("line", { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), stroke: "var(--axis)", "stroke-width": 1.6 }, svg);
   }
-  el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "var(--axis)" }, svg);
-  const bw = Math.max(1, (W - m.l - m.r) / (x1 - x0 + 1) - 1);
+
+  const span = x1 - x0;
+  const decade = span > 80 ? (W < 340 ? 30 : 25) : (W < 380 ? 20 : 10);
+  for (let v = Math.ceil(x0 / decade) * decade; v <= x1; v += decade) {
+    const xx = X(v);
+    el("line", { x1: xx, x2: xx, y1: H - m.b, y2: H - m.b + 5, stroke: "var(--axis)", "stroke-width": 1.2 }, svg);
+    const t = el("text", { x: xx, y: H - m.b + 19, "text-anchor": "middle", "font-size": fs }, svg);
+    t.textContent = v;
+  }
+  el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "var(--axis)", "stroke-width": 1.2 }, svg);
+
+  const bw = Math.max(isMobile ? 1.6 : 1.2, (W - m.l - m.r) / (x1 - x0 + 1) - 0.8);
   for (const L of opts.layers) {
     if (L.kind === "hidden") continue;
     if (L.kind === "bar") {
       const base = Y(Math.max(0, y0));
       L.pts.forEach(p => { if (p.y == null || Number.isNaN(p.y)) return;
-        const y = Y(p.y); el("rect", { x: X(p.x) - bw / 2, y: Math.min(y, base), width: bw, height: Math.abs(base - y), fill: L.color, opacity: L.opacity ?? 1 }, svg); });
+        const y = Y(p.y);
+        el("rect", { x: X(p.x) - bw / 2, y: Math.min(y, base), width: bw, height: Math.max(1, Math.abs(base - y)), fill: L.color, opacity: L.opacity ?? 1 }, svg);
+      });
     } else if (L.kind === "dots") {
-      L.pts.forEach(p => { if (p.y == null || Number.isNaN(p.y)) return; el("circle", { cx: X(p.x), cy: Y(p.y), r: L.r || 1.6, fill: L.color, opacity: L.opacity ?? 1 }, svg); });
+      L.pts.forEach(p => { if (p.y == null || Number.isNaN(p.y)) return;
+        el("circle", { cx: X(p.x), cy: Y(p.y), r: L.r || (isMobile ? 2.1 : 1.7), fill: L.color, opacity: L.opacity ?? 1 }, svg);
+      });
     } else {
       let d = "", pen = false;
       L.pts.forEach(p => { if (p.y == null || Number.isNaN(p.y)) { pen = false; return; }
         d += (pen ? "L" : "M") + X(p.x).toFixed(1) + " " + Y(p.y).toFixed(1); pen = true; });
-      el("path", { d, fill: "none", stroke: L.color, "stroke-width": L.width || 2, "stroke-dasharray": L.dash || "none", opacity: L.opacity ?? 1, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+      el("path", { d, fill: "none", stroke: L.color, "stroke-width": (L.width || 2.2) + (isMobile ? 0.35 : 0), "stroke-dasharray": L.dash || "none", opacity: L.opacity ?? 1, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
     }
   }
   const tip = attachTip(box);
-  const cross = el("line", { y1: m.t, y2: H - m.b, stroke: "var(--axis)", "stroke-width": 1, opacity: 0 }, svg);
-  const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
+  const cross = el("line", { y1: m.t, y2: H - m.b, stroke: "var(--axis)", "stroke-width": 1.2, opacity: 0 }, svg);
+  const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent", style: "touch-action:pan-y" }, svg);
   const tipLayers = opts.layers.filter(l => l.name);
   const move = ev => {
     const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * W;
@@ -294,13 +694,25 @@ function chart(box, opts) {
     placeTip(tip, box, ev.clientX - br.left, ev.clientY - br.top, `<div><b>${yr}</b></div>${rows}`);
   };
   hit.addEventListener("pointermove", move);
+  hit.addEventListener("pointerdown", move);
   hit.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("opacity", 0); });
 }
 
-const R = DATA.rain_series, T = DATA.temp_series || [];
-const SUM = Object.fromEntries(DATA.rain_summary.map(s => [s.season + "." + s.index, s]));
-const TSUM = Object.fromEntries((DATA.temp_summary || []).map(s => [s.season + "." + s.index, s]));
-const E = DATA.meta.early, RC = DATA.meta.recent;
+/* Read URL parameters for shareable chart configurations */
+const urlParams = new URLSearchParams(window.location.search);
+const validSeasons = new Set(SEASONS.map(s => s.k));
+const validRidx = new Set(Object.keys(RIDX));
+const MAPS = Object.keys(DATA.rain_maps);
+
+const initSeason = urlParams.get("ex_season");
+const initIndex = urlParams.get("ex_index");
+const initMap = urlParams.get("map");
+
+const ex = {
+  season: validSeasons.has(initSeason) ? initSeason : (CONFIG.defaultExplorer?.season || "monsoon"),
+  index: validRidx.has(initIndex) ? initIndex : (CONFIG.defaultExplorer?.index || "prcptot"),
+};
+let mapKey = MAPS.includes(initMap) ? initMap : (MAPS.includes(CONFIG.defaultMap) ? CONFIG.defaultMap : MAPS[0]);
 
 function seasonTotals() {
   const host = document.getElementById("season-totals"); if (!host) return;
@@ -314,25 +726,44 @@ function seasonTotals() {
     host.appendChild(wrap);
     const box = document.createElement("div"); box.style.position = "relative"; wrap.appendChild(box);
     const pts = series(R, s.k, "prcptot", "cell");
-    chart(box, { W: 440, H: 200, zero: true, unit: "mm", dp: 0, aria: `${s.n} precipitation by year`,
-      layers: [{ pts, kind: "bar", color: "var(--s1)", opacity: 0.35, name: "Season total", tipColor: "var(--s1)" },
-               { pts: smooth(pts), kind: "line", color: "var(--s1)", width: 2.2, name: "11-yr average" }] });
+    chart(box, { W: 440, H: 230, mobileH: 260, zero: true, unit: "mm", dp: 0, aria: `${s.n} precipitation by year`,
+      layers: [{ pts, kind: "bar", color: "var(--s1)", opacity: 0.44, name: "Season total", tipColor: "var(--s1)" },
+               { pts: smooth(pts), kind: "line", color: "var(--s1)", width: 2.3, name: "11-yr average" }] });
   });
+  mountFigActions(host.closest("figure"), "fig-seasons", [
+    {
+      label: "↓ Download CSV",
+      aria: "Download seasonal rainfall totals as CSV",
+      onClick: () => {
+        const rows = [];
+        SEASONS.forEach(s => {
+          const items = R.filter(r => r.season === s.k && r.index === "prcptot").sort((a, b) => a.year - b.year);
+          items.forEach(r => rows.push([r.year, s.k, s.n, r.cell, r.state]));
+        });
+        downloadCSV(`${STATE_SLUG}-seasonal-rainfall.csv`, ["year", "season", "season_name", "per_cell_mm", "state_avg_mm"], rows);
+      },
+    },
+    {
+      kind: "share",
+      label: "Copy chart link",
+      getUrl: () => buildShareUrl("fig-seasons"),
+    },
+  ]);
 }
 
-const ex = { season: CONFIG.defaultExplorer?.season || "monsoon", index: CONFIG.defaultExplorer?.index || "prcptot" };
 function explorer() {
   const box = document.getElementById("explorer"); if (!box) return;
   const c = series(R, ex.season, ex.index, "cell"), s = series(R, ex.season, ex.index, "state");
+  const cs = smooth(c), ss = smooth(s);
   const meta = RIDX[ex.index], sm = SUM[ex.season + "." + ex.index];
-  chart(box, { H: 300, unit: meta.u, dp: 1, zero: false,
+  chart(box, { W: 900, H: 340, mobileH: 295, unit: meta.u, dp: 1, zero: false,
     aria: `${meta.n} by year, two methods`,
     bands: [[E[0], E[1], `${E[0]}–${E[1]}`], [RC[0], RC[1], `${RC[0]}–${RC[1]}`]],
     layers: [
-      { pts: c, kind: "dots", color: "var(--s1)", opacity: 0.45 },
-      { pts: s, kind: "dots", color: "var(--s2)", opacity: 0.45 },
-      { pts: smooth(c), kind: "line", color: "var(--s1)", width: 2.4, name: "Per cell (11-yr)" },
-      { pts: smooth(s), kind: "line", color: "var(--s2)", width: 2.4, dash: "6 4", name: "State average (11-yr)" },
+      { pts: c, kind: "dots", color: "var(--s1)", opacity: 0.5 },
+      { pts: s, kind: "dots", color: "var(--s2)", opacity: 0.5 },
+      { pts: cs, kind: "line", color: "var(--s1)", width: 2.5, name: "Per cell (11-yr)" },
+      { pts: ss, kind: "line", color: "var(--s2)", width: 2.5, dash: "6 4", name: "State average (11-yr)" },
       { pts: c, kind: "hidden", color: "var(--s1)", name: "Per cell, that year" },
       { pts: s, kind: "hidden", color: "var(--s2)", name: "State average, that year" },
     ] });
@@ -343,21 +774,58 @@ function explorer() {
     return `<div><b>${lab}:</b> ${fmt(sm[m + "_early"])} → ${fmt(sm[m + "_recent"])} ${meta.u}${pctPart}. Trend ${sgn(t.slope_decade, 2)} ${meta.u}/decade since ${DATA.meta.rain_years[0]} <span class="${t.p < 0.05 ? "sig" : "ns"}">(p ${t.p < 0.001 ? "< 0.001" : "= " + t.p.toFixed(3)})</span>; since 1951 ${sgn(t2.slope_decade, 2)} <span class="${t2.p < 0.05 ? "sig" : "ns"}">(p ${t2.p < 0.001 ? "< 0.001" : "= " + t2.p.toFixed(3)})</span></div>`;
   };
   sumEl.innerHTML = line("cell", "Per cell") + line("state", "State average");
+
+  mountFigActions(box.closest("figure"), "fig-explorer", [
+    {
+      label: "↓ Download CSV",
+      aria: `Download ${ex.season} ${meta.n} data as CSV`,
+      onClick: () => {
+        const sMap = new Map(s.map(p => [p.x, p.y]));
+        const csMap = new Map(cs.map(p => [p.x, p.y]));
+        const ssMap = new Map(ss.map(p => [p.x, p.y]));
+        const rows = c.map(p => [
+          p.x, ex.season, ex.index, meta.u, p.y,
+          csMap.get(p.x) != null ? Number(csMap.get(p.x).toFixed(4)) : "",
+          sMap.get(p.x),
+          ssMap.get(p.x) != null ? Number(ssMap.get(p.x).toFixed(4)) : "",
+        ]);
+        downloadCSV(
+          `${STATE_SLUG}-${ex.season}-${ex.index}.csv`,
+          ["year", "season", "index", "unit", "per_cell", "per_cell_11yr_avg", "state_avg", "state_avg_11yr_avg"],
+          rows
+        );
+      },
+    },
+    {
+      kind: "share",
+      label: "Copy view link",
+      aria: "Copy shareable link to this season and indicator view",
+      getUrl: () => buildShareUrl("fig-explorer", { ex_season: ex.season, ex_index: ex.index }),
+    },
+  ]);
 }
 function explorerControls() {
   const tabs = document.getElementById("ex-season"), sel = document.getElementById("ex-index");
   if (!tabs) return;
   SEASONS.forEach(s => {
     const b = document.createElement("button"); b.type = "button"; b.textContent = s.short || s.n.replace("South-west ", "SW ");
-    b.setAttribute("aria-pressed", s.k === ex.season); b.onclick = () => { ex.season = s.k; [...tabs.children].forEach(x => x.setAttribute("aria-pressed", x === b)); explorer(); };
+    b.setAttribute("aria-pressed", s.k === ex.season);
+    b.onclick = () => {
+      ex.season = s.k;
+      [...tabs.children].forEach(x => x.setAttribute("aria-pressed", x === b));
+      syncUrlState({ ex_season: ex.season, ex_index: ex.index });
+      explorer();
+    };
     tabs.appendChild(b);
   });
   Object.entries(RIDX).forEach(([k, v]) => { const o = document.createElement("option"); o.value = k; o.textContent = v.n; if (k === ex.index) o.selected = true; sel.appendChild(o); });
-  sel.onchange = () => { ex.index = sel.value; explorer(); };
+  sel.onchange = () => {
+    ex.index = sel.value;
+    syncUrlState({ ex_season: ex.season, ex_index: ex.index });
+    explorer();
+  };
 }
 
-const MAPS = Object.keys(DATA.rain_maps);
-let mapKey = MAPS.includes(CONFIG.defaultMap) ? CONFIG.defaultMap : MAPS[0];
 function trendMap() {
   const box = document.getElementById("map"); if (!box) return;
   box.innerHTML = "";
@@ -383,26 +851,56 @@ function trendMap() {
   cells.forEach(c => {
     const r = el("rect", { class: "cell", x: X(c.lon - 0.125) + 0.8, y: Y(c.lat + 0.125) + 0.8, width: cw - 1.6, height: ch - 1.6, rx: 2, fill: color(rel(c)) }, svg);
     if (c.p < 0.05) el("circle", { cx: X(c.lon), cy: Y(c.lat), r: 2.8, fill: "var(--ink)", "pointer-events": "none" }, svg);
-    r.addEventListener("pointermove", ev => {
+    const showCellTip = ev => {
       const br = box.getBoundingClientRect();
       placeTip(tip, box, ev.clientX - br.left, ev.clientY - br.top,
         `<b>${c.lat.toFixed(2)}°N ${c.lon.toFixed(2)}°E</b><div>${fmt(c.early)} → ${fmt(c.recent)} ${RIDX[ik].u}</div><div>${sgn(c.slope_decade, 2)} ${RIDX[ik].u}/decade (${sgn(rel(c), 1)}%) ${c.p < 0.05 ? "<b>significant</b>" : "not significant"}</div>`);
-    });
+    };
+    r.addEventListener("pointermove", showCellTip);
+    r.addEventListener("pointerdown", showCellTip);
     r.addEventListener("pointerleave", () => tip.hidden = true);
   });
   OUTLINE.forEach(ring => el("path", { d: "M" + ring.map(([x, y]) => X(x).toFixed(1) + " " + Y(y).toFixed(1)).join("L") + "Z", fill: "none", stroke: "var(--ink-2)", "stroke-width": 1.3, "pointer-events": "none" }, svg));
-  const sigN = cells.filter(c => c.p < 0.05).length, up = cells.filter(c => c.slope_decade > 0).length;
+  const up = cells.filter(c => c.slope_decade > 0).length;
   const sigDown = cells.filter(c => c.p < 0.05 && c.slope_decade < 0).length;
   const sigUp = cells.filter(c => c.p < 0.05 && c.slope_decade > 0).length;
   document.getElementById("map-sum").innerHTML =
     `<div class="fig-title">${SEASONS.find(s => s.k === sk).n}: ${RIDX[ik].n.toLowerCase()}</div>
      <p class="note">${up} of ${cells.length} cells trend upward (${sigUp} significant) and ${cells.length - up} downward (${sigDown} significant; dot marks p &lt; 0.05). Colour shows the trend as a share of each cell's ${E[0]}–${E[1]} average, per decade, capped at ±${cap}%.</p>
      <div class="legend"><span><i class="sw" style="background:var(--dry)"></i>Drier / fewer</span><span><i class="sw" style="background:var(--mid);outline:1px solid var(--axis)"></i>No change</span><span><i class="sw" style="background:var(--wet)"></i>Wetter / more</span></div>`;
+
+  mountFigActions(box.closest("figure"), "fig-map", [
+    {
+      label: "↓ Download CSV",
+      aria: "Download grid-cell trend map data as CSV",
+      onClick: () => {
+        const rows = cells.map(c => [
+          c.lat, c.lon, sk, ik, RIDX[ik].u, c.early, c.recent,
+          c.slope_decade, Number(rel(c).toFixed(3)), c.p, c.p < 0.05,
+        ]);
+        downloadCSV(
+          `${STATE_SLUG}-map-${sk}-${ik}.csv`,
+          ["lat", "lon", "season", "index", "unit", "early_mean", "recent_mean", "slope_per_decade", "relative_slope_pct_per_decade", "p_value", "significant_p05"],
+          rows
+        );
+      },
+    },
+    {
+      kind: "share",
+      label: "Copy map link",
+      aria: "Copy shareable link to this spatial trend map view",
+      getUrl: () => buildShareUrl("fig-map", { map: mapKey }),
+    },
+  ]);
 }
 function mapControls() {
   const sel = document.getElementById("map-pick"); if (!sel) return;
   MAPS.forEach(k => { const [s, i] = k.split("."); const o = document.createElement("option"); o.value = k; o.textContent = `${SEASONS.find(x => x.k === s).n} · ${RIDX[i].n}`; if (k === mapKey) o.selected = true; sel.appendChild(o); });
-  sel.onchange = () => { mapKey = sel.value; trendMap(); };
+  sel.onchange = () => {
+    mapKey = sel.value;
+    syncUrlState({ map: mapKey });
+    trendMap();
+  };
 }
 
 function methodTable() {
@@ -423,12 +921,46 @@ function methodTable() {
     h += `</tr>`;
   });
   host.innerHTML = h + `</tbody></table>`;
+
+  mountFigActions(host.closest("figure"), "fig-methods", [
+    {
+      label: "↓ Download CSV",
+      aria: "Download rainfall method comparison table as CSV",
+      onClick: () => {
+        const rows = [];
+        idx.forEach(k => {
+          SEASONS.forEach(s => {
+            const sm = SUM[s.k + "." + k];
+            const cs = sm.cell_trend_full.p < 0.05, ss = sm.state_trend_full.p < 0.05;
+            const signDiff = sm.cell_change != null && sm.state_change != null && Math.sign(sm.cell_change) !== Math.sign(sm.state_change);
+            rows.push([
+              s.k, k, RIDX[k].n, RIDX[k].u,
+              sm.cell_early, sm.cell_recent, sm.cell_change, sm.cell_trend_full.slope_decade, sm.cell_trend_full.p,
+              sm.state_early, sm.state_recent, sm.state_change, sm.state_trend_full.slope_decade, sm.state_trend_full.p,
+              cs !== ss || signDiff,
+            ]);
+          });
+        });
+        downloadCSV(
+          `${STATE_SLUG}-rainfall-method-comparison.csv`,
+          ["season", "index", "indicator_name", "unit", "per_cell_early", "per_cell_recent", "per_cell_change_pct", "per_cell_slope_decade", "per_cell_p", "state_avg_early", "state_avg_recent", "state_avg_change_pct", "state_avg_slope_decade", "state_avg_p", "methods_disagree"],
+          rows
+        );
+      },
+    },
+    {
+      kind: "share",
+      label: "Copy table link",
+      getUrl: () => buildShareUrl("fig-methods"),
+    },
+  ]);
 }
 
 function tempPanels() {
   const host = document.getElementById("temp-panels"); if (!host || !T.length) return;
   host.innerHTML = "";
   const base = DATA.meta.t_early;
+  const csvRows = [];
   SEASONS.forEach(s => {
     const wrap = document.createElement("div"); wrap.className = "chart";
     const mx = TSUM[s.k + ".tmax_mean"], mn = TSUM[s.k + ".tmin_mean"];
@@ -440,14 +972,71 @@ function tempPanels() {
       const p = series(T, s.k, idx, "cell");
       const b = p.filter(q => q.x >= base[0] && q.x <= base[1] && q.y != null && !Number.isNaN(q.y));
       const m = b.reduce((a, q) => a + q.y, 0) / b.length;
-      return p.map(q => ({ x: q.x, y: (q.y == null || Number.isNaN(q.y)) ? null : q.y - m }));
+      return { raw: p, anom: p.map(q => ({ x: q.x, y: (q.y == null || Number.isNaN(q.y)) ? null : q.y - m })) };
     };
-    const a1 = anom("tmax_mean"), a2 = anom("tmin_mean");
-    chart(box, { W: 440, H: 200, unit: "°C", dp: 2, refZero: true, aria: `${s.n} temperature anomalies`,
-      layers: [{ pts: a1, kind: "dots", color: "var(--s2)", opacity: 0.4 }, { pts: a2, kind: "dots", color: "var(--s1)", opacity: 0.4 },
-        { pts: smooth(a1), kind: "line", color: "var(--s2)", width: 2.2, name: "Day max (11-yr)" },
-        { pts: smooth(a2), kind: "line", color: "var(--s1)", width: 2.2, dash: "6 4", name: "Night min (11-yr)" }] });
+    const r1 = anom("tmax_mean"), r2 = anom("tmin_mean");
+    const a1 = r1.anom, a2 = r2.anom;
+    const minRawMap = new Map(r2.raw.map(q => [q.x, q.y]));
+    const minAnomMap = new Map(a2.map(q => [q.x, q.y]));
+    r1.raw.forEach((q, idx) => {
+      const tmxA = a1[idx]?.y;
+      const tmnA = minAnomMap.get(q.x);
+      csvRows.push([
+        q.x, s.k, s.n, q.y,
+        tmxA != null ? Number(tmxA.toFixed(4)) : "",
+        minRawMap.get(q.x),
+        tmnA != null ? Number(tmnA.toFixed(4)) : "",
+      ]);
+    });
+    chart(box, { W: 440, H: 230, mobileH: 260, unit: "°C", dp: 2, refZero: true, aria: `${s.n} temperature anomalies`,
+      layers: [{ pts: a1, kind: "dots", color: "var(--s2)", opacity: 0.45 }, { pts: a2, kind: "dots", color: "var(--s1)", opacity: 0.45 },
+        { pts: smooth(a1), kind: "line", color: "var(--s2)", width: 2.3, name: "Day max (11-yr)" },
+        { pts: smooth(a2), kind: "line", color: "var(--s1)", width: 2.3, dash: "6 4", name: "Night min (11-yr)" }] });
   });
+
+  const availTemp = CONFIG.tempIndices || Object.keys(ALL_TIDX).filter(k => TSUM[SEASONS[0].k + "." + k]);
+  mountFigActions(host.closest("figure"), "fig-temperature", [
+    {
+      label: "↓ CSV (anomalies)",
+      aria: "Download yearly seasonal temperature anomalies as CSV",
+      onClick: () => {
+        downloadCSV(
+          `${STATE_SLUG}-temperature-anomalies.csv`,
+          ["year", "season", "season_name", "tmax_c", "tmax_anomaly_c", "tmin_c", "tmin_anomaly_c"],
+          csvRows
+        );
+      },
+    },
+    {
+      label: "↓ CSV (summary)",
+      aria: "Download temperature indicator summary table as CSV",
+      onClick: () => {
+        const rows = [];
+        availTemp.forEach(k => {
+          const meta = ALL_TIDX[k]; if (!meta) return;
+          SEASONS.forEach(s => {
+            const sm = TSUM[s.k + "." + k]; if (!sm) return;
+            rows.push([
+              s.k, k, meta.n, meta.u,
+              sm.cell_early, sm.cell_recent, sm.cell_change, sm.cell_trend_full.slope_decade, sm.cell_trend_full.p,
+              sm.state_early, sm.state_recent, sm.state_change, sm.state_trend_full.slope_decade, sm.state_trend_full.p,
+              (sm.cell_trend_full.p < 0.05) !== (sm.state_trend_full.p < 0.05),
+            ]);
+          });
+        });
+        downloadCSV(
+          `${STATE_SLUG}-temperature-summary.csv`,
+          ["season", "index", "indicator_name", "unit", "per_cell_early", "per_cell_recent", "per_cell_change", "per_cell_slope_decade", "per_cell_p", "state_avg_early", "state_avg_recent", "state_avg_change", "state_avg_slope_decade", "state_avg_p", "methods_disagree"],
+          rows
+        );
+      },
+    },
+    {
+      kind: "share",
+      label: "Copy chart link",
+      getUrl: () => buildShareUrl("fig-temperature"),
+    },
+  ]);
 }
 
 function tempTable() {
@@ -471,9 +1060,147 @@ function tempTable() {
   host.innerHTML = h + `</tbody></table>`;
 }
 
+/* Auto-render plain-language ETCCDI glossary tailored to the indicators used in this report */
+function renderGlossary() {
+  const mainEl = document.querySelector("main");
+  const footerHr = mainEl ? mainEl.querySelector("hr") : null;
+  if (!mainEl || document.getElementById("glossary")) return;
+
+  const availTemp = CONFIG.tempIndices || Object.keys(ALL_TIDX).filter(k => TSUM[SEASONS[0].k + "." + k]);
+  const renderItems = list => list.map(it => `
+    <div class="glossary-item">
+      <dt><span>${it.name}</span><span class="g-code">${it.code}</span></dt>
+      <dd>${it.desc}</dd>
+    </div>
+  `).join("");
+
+  const rainItems = Object.entries(RIDX).map(([k, v]) => ({
+    name: v.n,
+    code: `${k} · ${v.u}`,
+    desc: v.desc || "",
+  }));
+  const tempItems = availTemp.filter(k => ALL_TIDX[k]).map(k => ({
+    name: ALL_TIDX[k].n,
+    code: `${k} · ${ALL_TIDX[k].u}`,
+    desc: ALL_TIDX[k].desc || "",
+  }));
+  const statItems = [
+    {
+      name: "Per grid cell vs. state average",
+      code: "Aggregation",
+      desc: "Per-cell computes an index (like rainy days or wettest day) inside each 0.25° square first, then averages across the state—preserving local experience. State-average blends daily weather across the whole state first, which can inflate rainy-day counts and dilute local extremes.",
+    },
+    {
+      name: "Reference-period change",
+      code: `${E[0]}–${E[1]} → ${RC[0]}–${RC[1]}`,
+      desc: "Compares the average of recent decades against the earliest decades in the record to show real-world magnitude alongside long-term linear trends.",
+    },
+    {
+      name: "Sen's slope & p < 0.05 significance",
+      code: "Hamed–Rao MK",
+      desc: "Sen's slope estimates the median rate of change per decade, resistant to single flood or drought years. The Hamed–Rao modified Mann–Kendall test checks whether that trend is unlikely by chance (p < 0.05) while accounting for year-to-year autocorrelation.",
+    },
+    {
+      name: "11-year centred average",
+      code: "Smoothing",
+      desc: "Each point averages a year with the five years before and five after it, making multi-decade shifts easier to see through year-to-year weather swings.",
+    },
+  ];
+
+  const sec = document.createElement("section");
+  sec.className = "glossary-section";
+  sec.id = "glossary";
+  sec.innerHTML = `
+    <h2 data-toc="Glossary">Glossary of climate indicators</h2>
+    <p class="glossary-intro">This report uses standardised climate-extreme indicators adapted from the World Meteorological Organization's Expert Team on Climate Change Detection and Indices (ETCCDI). Here is what each code means in everyday terms.</p>
+    <h3 class="glossary-group-h">Rainfall &amp; precipitation</h3>
+    <dl class="glossary-grid">${renderItems(rainItems)}</dl>
+    ${tempItems.length ? `<h3 class="glossary-group-h">Temperature</h3><dl class="glossary-grid">${renderItems(tempItems)}</dl>` : ""}
+    <h3 class="glossary-group-h">Reading the statistics</h3>
+    <dl class="glossary-grid">${renderItems(statItems)}</dl>
+  `;
+  if (footerHr) mainEl.insertBefore(sec, footerHr);
+  else mainEl.appendChild(sec);
+}
+
+/* Sticky Table of Contents auto-builder + scroll spy */
+function buildToc() {
+  const bar = document.getElementById("toc-bar");
+  const list = document.getElementById("toc-list");
+  if (!bar || !list) return;
+  const targets = [...document.querySelectorAll("main section h2, main .methodbox h3")];
+  if (targets.length < 2) return;
+
+  const usedIds = new Set();
+  const slugify = txt => txt.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "section";
+
+  const entries = targets.map(h => {
+    const anchorEl = h.closest(".methodbox") || (h.parentElement && h.parentElement.id ? h.parentElement : h);
+    let id = anchorEl.id || slugify(h.dataset.toc || h.textContent);
+    while (usedIds.has(id)) id += "-2";
+    usedIds.add(id);
+    anchorEl.id = id;
+    const label = h.dataset.toc || h.textContent.trim();
+    return { id, label, el: anchorEl };
+  });
+
+  list.innerHTML = `<span class="toc-label">Sections</span><a class="toc-link toc-top" href="#top" aria-label="Back to top">↑ Top</a>`;
+  const linkById = new Map();
+  entries.forEach(({ id, label }) => {
+    const a = document.createElement("a");
+    a.className = "toc-link";
+    a.href = "#" + id;
+    a.textContent = label;
+    list.appendChild(a);
+    linkById.set(id, a);
+  });
+  bar.hidden = false;
+
+  let currentId = entries[0].id;
+  const setActive = id => {
+    if (!id || !linkById.has(id)) return;
+    currentId = id;
+    linkById.forEach((a, k) => a.setAttribute("aria-current", k === id ? "true" : "false"));
+    const activeLink = linkById.get(id);
+    if (activeLink && list.scrollWidth > list.clientWidth) {
+      const targetLeft = activeLink.offsetLeft - list.clientWidth / 2 + activeLink.offsetWidth / 2;
+      list.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+    }
+  };
+  setActive(entries[0].id);
+
+  let raf = 0;
+  const onScroll = () => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const offset = bar.offsetHeight + 48;
+      let best = entries[0].id;
+      for (const e of entries) {
+        if (e.el.getBoundingClientRect().top <= offset) best = e.id;
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
+        best = entries[entries.length - 1].id;
+      }
+      if (best !== currentId) setActive(best);
+    });
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+}
+
 function renderAll() { seasonTotals(); explorer(); trendMap(); methodTable(); tempPanels(); tempTable(); }
-explorerControls(); mapControls(); renderAll();
-let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderAll, 200); });
+renderGlossary();
+buildToc();
+explorerControls();
+mapControls();
+renderAll();
+let rt, lastW = window.innerWidth;
+addEventListener("resize", () => {
+  if (window.innerWidth === lastW) return;
+  lastW = window.innerWidth;
+  clearTimeout(rt);
+  rt = setTimeout(renderAll, 180);
+});
 sysDark.addEventListener?.("change", () => { syncTheme(); renderAll(); });
 })();
 </script>

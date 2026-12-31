@@ -7,6 +7,7 @@ catalog numbers cannot silently drift.
 Usage:
     python analysis/page/build_state.py <results.json> <outline.json> <narrative.html> <config.json> <out.html>
 """
+import datetime as dt_mod
 import html as html_mod
 import json
 import math
@@ -100,6 +101,13 @@ def verify_states_js(repo_root: Path, slug: str, metrics: dict) -> None:
     print(f"Verified states.js entry for '{slug}' matches computed data.")
 
 
+def format_date(iso_str: str) -> str:
+    if not iso_str:
+        return ""
+    d = dt_mod.date.fromisoformat(iso_str)
+    return f"{d.day} {d.strftime('%b %Y')}"
+
+
 def main():
     results_p, outline_p, narr_p, cfg_p, out_p = [Path(p) for p in sys.argv[1:6]]
     results = clean(json.loads(results_p.read_text(encoding="utf-8")))
@@ -120,9 +128,29 @@ def main():
 
     here = Path(__file__).parent
     html = (here / "state_template.html").read_text(encoding="utf-8")
+    pub_iso = cfg.get("published", "")
+    upd_iso = cfg.get("updated", pub_iso)
+    og_dates = ""
+    if pub_iso:
+        og_dates += f'<meta property="article:published_time" content="{html_mod.escape(pub_iso, quote=True)}">\n'
+    if upd_iso:
+        og_dates += f'<meta property="article:modified_time" content="{html_mod.escape(upd_iso, quote=True)}">'
+    dateline_parts = []
+    if pub_iso:
+        dateline_parts.append(f'<span>Published <time datetime="{html_mod.escape(pub_iso, quote=True)}">{format_date(pub_iso)}</time></span>')
+    if upd_iso:
+        dateline_parts.append(f'<span>Last updated <time datetime="{html_mod.escape(upd_iso, quote=True)}">{format_date(upd_iso)}</time></span>')
+    dateline_html = (
+        '<div class="dateline">' + '<span class="sep" aria-hidden="true">·</span>'.join(dateline_parts) + "</div>"
+        if dateline_parts else ""
+    )
+    if dateline_html and "</header>" in narr:
+        narr = narr.replace("</header>", f"  {dateline_html}\n</header>", 1)
+
     html = html.replace("__PAGE_TITLE__", html_mod.escape(cfg["pageTitle"], quote=True))
     html = html.replace("__OG_TITLE__", html_mod.escape(cfg["ogTitle"], quote=True))
     html = html.replace("__META_DESC__", html_mod.escape(cfg["metaDesc"], quote=True))
+    html = html.replace("<!--OG_DATES-->", og_dates)
     html = html.replace("/*CONFIG*/", json.dumps(cfg, separators=(",", ":")))
     html = html.replace("/*DATA*/", json.dumps(results, separators=(",", ":")))
     html = html.replace("/*OUTLINE*/", json.dumps(outline, separators=(",", ":")))

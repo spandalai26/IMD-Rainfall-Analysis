@@ -2,6 +2,9 @@
   "pageTitle": "Kerala Climate Record",
   "ogTitle": "Kerala's monsoon is breaking into shorter spells",
   "metaDesc": "Kerala rainfall (1901–2025) and temperature (1951–2025) trends by season from IMD gridded data.",
+  "slug": "kerala",
+  "published": "2026-11-03",
+  "updated": "2026-12-31",
   "seasons": [
     { "k": "winter", "n": "Winter", "short": "Winter", "ml": "", "months": "Jan–Feb" },
     { "k": "premonsoon", "n": "Pre-monsoon", "short": "Pre-monsoon", "ml": "Venal mazha", "months": "Mar–May" },

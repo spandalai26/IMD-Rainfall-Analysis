@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>IMD Rainfall Analysis — State Climate Records</title>
+<title>How India's climate is changing — IMD Rainfall Analysis</title>
 <script>try{var t=localStorage.getItem("imd-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
-<meta name="description" content="State-by-state analyses of India Meteorological Department gridded daily rainfall (1901–2025) and temperature (1951–2025), season by season.">
+<meta name="description" content="Explore 125 years of India Meteorological Department rainfall records (1901–2025) and 75 years of temperature observations (1951–2025), one state at a time.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="IMD Rainfall Analysis">
-<meta property="og:description" content="Long-term seasonal rainfall and temperature trends for Indian states from IMD gridded daily data.">
+<meta property="og:title" content="How India's climate is changing — IMD Rainfall Analysis">
+<meta property="og:description" content="Explore 125 years of rainfall records and 75 years of temperature observations across Indian states.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
@@ -17,16 +17,20 @@
   --page: #f4f7f5;
   --surface: #fcfcfb;
   --ink: #12201d;
-  --ink-2: #44524e;
-  --muted: #7d8a86;
-  --rule: #dde4e0;
-  --axis: #b9c4bf;
+  --ink-2: #364440;
+  --muted: #52605c;
+  --rule: #d5ded9;
+  --axis: #a9b6b0;
   --accent: #0d5f57;
-  --s1: #2a78d6;
-  --s2: #eb6834;
-  --wet: #2a78d6;
-  --dry: #d03b3b;
-  --mid: #eceeec;
+  --accent-soft: #12786e;
+  --map-land: #dce4e0;
+  --map-land-hover: #cad5cf;
+  --map-stroke: #f4f7f5;
+  --s1: #246ec8;
+  --s2: #d65522;
+  --wet: #246ec8;
+  --dry: #c23232;
+  --mid: #e6eae7;
   --band: rgba(13, 95, 87, 0.07);
   --display: "Courier Prime", "Courier New", monospace;
   --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
@@ -37,17 +41,21 @@
   :root:not([data-theme="light"]) {
     --page: #0e1413;
     --surface: #151c1a;
-    --ink: #e9efec;
-    --ink-2: #b6c2bd;
-    --muted: #85928d;
-    --rule: #26302d;
-    --axis: #3a4643;
+    --ink: #ecf2ef;
+    --ink-2: #c2cec9;
+    --muted: #98a6a0;
+    --rule: #283330;
+    --axis: #43514d;
     --accent: #5cc2b4;
-    --s1: #3987e5;
-    --s2: #d95926;
-    --wet: #3987e5;
-    --dry: #e66767;
-    --mid: #2a3230;
+    --accent-soft: #74d3c6;
+    --map-land: #222c29;
+    --map-land-hover: #2d3a36;
+    --map-stroke: #0e1413;
+    --s1: #559cf0;
+    --s2: #eb7342;
+    --wet: #559cf0;
+    --dry: #ee7474;
+    --mid: #28322f;
     --band: rgba(92, 194, 180, 0.09);
     color-scheme: dark;
   }
@@ -55,17 +63,21 @@
 :root[data-theme="dark"] {
   --page: #0e1413;
   --surface: #151c1a;
-  --ink: #e9efec;
-  --ink-2: #b6c2bd;
-  --muted: #85928d;
-  --rule: #26302d;
-  --axis: #3a4643;
+  --ink: #ecf2ef;
+  --ink-2: #c2cec9;
+  --muted: #98a6a0;
+  --rule: #283330;
+  --axis: #43514d;
   --accent: #5cc2b4;
-  --s1: #3987e5;
-  --s2: #d95926;
-  --wet: #3987e5;
-  --dry: #e66767;
-  --mid: #2a3230;
+  --accent-soft: #74d3c6;
+  --map-land: #222c29;
+  --map-land-hover: #2d3a36;
+  --map-stroke: #0e1413;
+  --s1: #559cf0;
+  --s2: #eb7342;
+  --wet: #559cf0;
+  --dry: #ee7474;
+  --mid: #28322f;
   --band: rgba(92, 194, 180, 0.09);
   color-scheme: dark;
 }
@@ -73,6 +85,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
   margin: 0;
   background: var(--page);
@@ -82,36 +95,37 @@ body {
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 main {
-  max-width: 960px;
+  max-width: 980px;
   margin: 0 auto;
-  padding-block: 1.5rem 4.5rem;
+  padding-block: 1.4rem 4.5rem;
 }
 
-/* Top gauge bar */
+/* Top navigation bar */
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 12px 18px;
   flex-wrap: wrap;
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--rule);
-  margin-bottom: 2.25rem;
+  margin-bottom: 2.2rem;
   font-family: var(--data);
 }
-.kicker {
-  font: 700 0.76rem/1 var(--data);
+.brand {
+  font: 700 0.84rem/1 var(--data);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   color: var(--accent);
-  margin: 0;
+  text-decoration: none;
 }
+.brand:hover, .brand:focus-visible { text-decoration: underline; outline: none; }
 .topnav {
   display: flex;
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
-  font-size: 0.85rem;
+  font-size: 0.86rem;
 }
 .topnav a {
   color: var(--ink-2);
@@ -123,12 +137,12 @@ main {
   outline: none;
 }
 .theme-btn {
-  font: 500 0.8rem var(--data);
+  font: 500 0.82rem var(--data);
   color: var(--ink-2);
   background: var(--surface);
   border: 1px solid var(--axis);
   border-radius: 5px;
-  padding: 4px 10px;
+  padding: 5px 11px;
   cursor: pointer;
 }
 .theme-btn:hover { border-color: var(--accent); color: var(--ink); }
@@ -143,11 +157,11 @@ h1, h2, h3 {
   letter-spacing: -0.02em;
 }
 h1 {
-  font-size: clamp(2rem, 5vw, 3rem);
+  font-size: clamp(2.05rem, 5.2vw, 3.1rem);
   line-height: 1.08;
 }
 h2 {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-size: clamp(1.38rem, 3vw, 1.78rem);
   line-height: 1.18;
 }
 h3 {
@@ -155,49 +169,65 @@ h3 {
   line-height: 1.25;
 }
 .dek {
-  font-size: 1.12rem;
-  line-height: 1.58;
-  color: var(--ink-2);
-  margin: 1rem 0 0;
-  max-width: 64ch;
+  font-size: 1.18rem;
+  line-height: 1.54;
+  color: var(--ink);
+  margin: 0.9rem 0 0;
+  max-width: 58ch;
 }
+.lead-finding {
+  margin: 1.25rem 0 0;
+  padding: 0.95rem 1.15rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  border-top: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0 6px 6px 0;
+  max-width: 74ch;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.lead-finding b { color: var(--ink); font-weight: 600; }
 
-/* Hairline gauge stats strip (matches state articles) */
+/* Hairline gauge stats strip */
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
   gap: 1px;
   background: var(--rule);
   border-block: 1px solid var(--rule);
-  margin-top: 2rem;
+  margin-top: 1.75rem;
 }
 .stat {
   background: var(--page);
-  padding: 1rem 0.9rem;
+  padding: 0.95rem 0.9rem;
 }
 .stat b {
   display: block;
-  font: 700 clamp(1.35rem, 3.6vw, 1.75rem)/1.12 var(--display);
+  font: 700 clamp(1.35rem, 3.6vw, 1.72rem)/1.12 var(--display);
   color: var(--ink);
   white-space: nowrap;
 }
 .stat span {
   font-family: var(--data);
   font-size: 0.85rem;
-  color: var(--ink-2);
+  color: var(--muted);
   display: block;
-  margin-top: 0.3rem;
+  margin-top: 0.28rem;
 }
 
-/* Section headers & filter toolbar */
+/* Section headers */
 section {
   margin-top: 3.25rem;
+  scroll-margin-top: 1.5rem;
 }
 .sec-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 14px 20px;
+  gap: 12px 20px;
   flex-wrap: wrap;
 }
 .sec-sub {
@@ -205,13 +235,371 @@ section {
   font-size: 0.88rem;
   color: var(--muted);
   margin: 0.35rem 0 0;
+  max-width: 68ch;
 }
+
+/* Interactive India Map Section */
+.map-section {
+  margin-top: 2.5rem;
+}
+.map-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-top: 1rem;
+}
+.metric-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--axis);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.share-btn {
+  font: 600 0.8rem/1 var(--data);
+  color: var(--ink-2);
+  background: var(--surface);
+  border: 1px solid var(--axis);
+  border-radius: 5px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.share-btn:hover { border-color: var(--accent); color: var(--accent); }
+.share-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.share-btn.is-copied { background: var(--accent); border-color: var(--accent); color: var(--page); }
+.metric-tabs button {
+  font: 600 0.84rem var(--data);
+  background: transparent;
+  color: var(--ink-2);
+  border: 0;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.metric-tabs button + button {
+  border-left: 1px solid var(--axis);
+}
+.metric-tabs button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--page);
+}
+.metric-tabs button:hover:not([aria-pressed="true"]) {
+  color: var(--ink);
+  background: var(--band);
+}
+.metric-tabs button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+@media (max-width: 480px) {
+  .metric-tabs { display: flex; width: 100%; }
+  .metric-tabs button { flex: 1 1 0; padding: 8px 6px; font-size: 0.78rem; text-align: center; }
+}
+
+.india-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.92fr);
+  gap: 18px;
+  align-items: start;
+  margin-top: 1rem;
+}
+@media (max-width: 820px) {
+  .india-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.india-stage {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 14px 12px 12px;
+}
+.india-stage svg {
+  display: block;
+  width: 100%;
+  max-height: 540px;
+  height: auto;
+  overflow: visible;
+  touch-action: manipulation;
+}
+.india-state {
+  fill: var(--map-land);
+  stroke: var(--map-stroke);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  transition: fill 0.14s ease, opacity 0.14s ease;
+  cursor: default;
+}
+.india-state:hover {
+  fill: var(--map-land-hover);
+}
+.india-state.is-published {
+  fill: var(--accent);
+  fill-opacity: 0.78;
+  stroke: var(--page);
+  stroke-width: 1.25;
+  cursor: pointer;
+}
+.india-state.is-published:hover,
+.india-state.is-published:focus-visible {
+  fill-opacity: 1;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  outline: none;
+}
+.india-state.is-published.is-active {
+  fill-opacity: 1;
+  stroke: var(--ink);
+  stroke-width: 1.9;
+}
+
+.callout-group {
+  cursor: pointer;
+}
+.callout-line {
+  stroke: var(--ink-2);
+  stroke-width: 1.1;
+  stroke-dasharray: 2 2;
+  pointer-events: none;
+}
+.callout-dot {
+  fill: var(--page);
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  pointer-events: none;
+}
+.callout-box {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 1.25;
+  rx: 5;
+}
+.callout-group.is-active .callout-box {
+  stroke: var(--ink);
+  stroke-width: 1.7;
+}
+.callout-name {
+  font-family: var(--data);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.callout-val {
+  font-family: var(--data);
+  font-size: 12px;
+  font-weight: 700;
+}
+.callout-val.tone-dry { fill: var(--dry); }
+.callout-val.tone-wet { fill: var(--wet); }
+.callout-val.tone-warm { fill: var(--s2); }
+.callout-val.tone-neutral { fill: var(--accent); }
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  font: 400 0.8rem/1.35 var(--data);
+  color: var(--muted);
+}
+.map-legend-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+}
+.map-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  vertical-align: -1px;
+  margin-right: 6px;
+}
+.map-swatch.pub { background: var(--accent); }
+.map-swatch.unpub { background: var(--map-land); border: 1px solid var(--axis); }
+
+.map-tip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--surface);
+  border: 1px solid var(--axis);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font: 400 0.82rem/1.35 var(--data);
+  color: var(--ink);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+  z-index: 5;
+  max-width: 240px;
+}
+.map-tip b { font-weight: 700; }
+.map-tip .tip-sub { color: var(--muted); margin-top: 2px; font-size: 0.78rem; }
+
+/* Companion findings panel */
+.map-panel {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 1.25rem 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.map-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.map-picker-label {
+  font: 600 0.76rem/1 var(--data);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-right: 4px;
+}
+.map-picker button {
+  font: 600 0.8rem var(--data);
+  background: var(--page);
+  color: var(--ink-2);
+  border: 1px solid var(--axis);
+  border-radius: 999px;
+  padding: 4px 11px;
+  cursor: pointer;
+}
+.map-picker button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--page);
+}
+.map-picker button:hover:not([aria-pressed="true"]) {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.map-picker button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.panel-kicker {
+  font: 700 0.76rem/1.2 var(--data);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+.panel-title {
+  font-family: var(--display);
+  font-size: 1.45rem;
+  line-height: 1.15;
+  margin: 0.25rem 0 0;
+  color: var(--ink);
+}
+.panel-headline {
+  margin: 0.35rem 0 0;
+  font-size: 0.96rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.metric-spotlight {
+  background: var(--page);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  padding: 0.85rem 1rem;
+}
+.metric-spotlight-label {
+  font: 600 0.76rem/1.2 var(--data);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+}
+.metric-spotlight-val {
+  font: 700 1.85rem/1.12 var(--display);
+  margin-top: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.metric-spotlight-val.tone-dry { color: var(--dry); }
+.metric-spotlight-val.tone-wet { color: var(--wet); }
+.metric-spotlight-val.tone-warm { color: var(--s2); }
+.metric-spotlight-val.tone-neutral { color: var(--ink); }
+.metric-spotlight-detail {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.48;
+  color: var(--ink-2);
+}
+
+.panel-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 440px) {
+  .panel-trio { grid-template-columns: 1fr; }
+}
+.panel-mini {
+  background: var(--page);
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  padding: 0.55rem 0.65rem;
+}
+.panel-mini.is-current {
+  border-color: var(--accent);
+  background: var(--band);
+}
+.panel-mini b {
+  display: block;
+  font: 700 0.98rem/1.2 var(--data);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.panel-mini b.tone-dry { color: var(--dry); }
+.panel-mini b.tone-wet { color: var(--wet); }
+.panel-mini b.tone-warm { color: var(--s2); }
+.panel-mini span {
+  display: block;
+  font: 400 0.74rem/1.25 var(--data);
+  color: var(--muted);
+  margin-top: 0.18rem;
+}
+
+.panel-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 700 0.88rem/1 var(--data);
+  text-decoration: none;
+  background: var(--accent);
+  color: var(--page);
+  padding: 11px 16px;
+  border-radius: 6px;
+  align-self: flex-start;
+}
+.panel-cta:hover, .panel-cta:focus-visible {
+  background: var(--accent-soft);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.panel-unpub-note {
+  font: 400 0.92rem/1.55 var(--body);
+  color: var(--ink-2);
+  margin: 0;
+}
+
+/* Adaptive filter toolbar (only shown once 5+ states are published) */
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  margin-top: 1.25rem;
+  margin-top: 1.2rem;
 }
 .search-wrap {
   position: relative;
@@ -255,16 +643,15 @@ section {
 }
 .count-pill {
   margin-left: auto;
-  font: 500 0.82rem var(--data);
+  font: 500 0.84rem var(--data);
   color: var(--muted);
 }
 
-/* Region filter pills (rendered when 2+ regions exist) */
 .region-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 0.9rem;
+  margin-top: 0.85rem;
 }
 .region-tabs button {
   font: 500 0.82rem var(--data);
@@ -326,26 +713,8 @@ a.state-card:focus-visible {
     transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
   }
   a.state-card:hover {
-    box-shadow: 0 6px 20px rgba(13, 95, 87, 0.08);
+    box-shadow: 0 6px 20px rgba(13, 95, 87, 0.09);
     transform: translateY(-1px);
-  }
-}
-
-/* Single featured layout */
-.state-grid.is-single a.state-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 210px;
-  gap: 1.5rem 2rem;
-  align-items: stretch;
-  padding: 1.65rem 1.75rem;
-}
-@media (max-width: 680px) {
-  .state-grid.is-single a.state-card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .state-grid.is-single .card-map {
-    order: -1;
-    min-height: 150px;
   }
 }
 
@@ -353,22 +722,23 @@ a.state-card:focus-visible {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  flex: 1;
 }
 .card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px 12px;
   flex-wrap: wrap;
 }
 .card-kicker {
-  font: 700 0.75rem/1 var(--data);
+  font: 700 0.78rem/1 var(--data);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   color: var(--accent);
 }
 .card-meta {
-  font: 400 0.8rem/1.2 var(--data);
+  font: 400 0.82rem/1.2 var(--data);
   color: var(--muted);
 }
 .card-title-row {
@@ -379,12 +749,9 @@ a.state-card:focus-visible {
   margin-top: 0.65rem;
 }
 .state-card h3 {
-  font-size: clamp(1.35rem, 2.6vw, 1.65rem);
-  line-height: 1.15;
+  font-size: clamp(1.32rem, 2.6vw, 1.62rem);
+  line-height: 1.18;
   color: var(--ink);
-}
-.state-grid.is-single .state-card h3 {
-  font-size: clamp(1.6rem, 3.2vw, 2.05rem);
 }
 .card-summary {
   margin: 0.7rem 0 0;
@@ -393,7 +760,6 @@ a.state-card:focus-visible {
   color: var(--ink-2);
 }
 
-/* Compact vector silhouette for multi-card grid */
 .mini-map {
   flex: 0 0 54px;
   height: 66px;
@@ -411,34 +777,6 @@ a.state-card:focus-visible {
   display: block;
 }
 
-/* Larger map inset for featured single-state layout */
-.card-map {
-  background: var(--page);
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  padding: 14px 12px 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  background-image: radial-gradient(var(--axis) 0.85px, transparent 0.85px);
-  background-size: 14px 14px;
-}
-.card-map svg {
-  width: 100%;
-  max-height: 185px;
-  display: block;
-}
-.card-map-cap {
-  font: 500 0.75rem/1.2 var(--data);
-  color: var(--muted);
-  background: var(--page);
-  padding: 2px 7px;
-  border-radius: 4px;
-  margin-top: 6px;
-}
-
-/* Per-card hairline stats strip */
 .card-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -456,7 +794,7 @@ a.state-card:focus-visible {
 }
 .card-stat b {
   display: block;
-  font: 600 1.08rem/1.15 var(--data);
+  font: 700 1.08rem/1.15 var(--data);
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
@@ -465,17 +803,13 @@ a.state-card:focus-visible {
 .card-stat b.tone-warm { color: var(--s2); }
 .card-stat span {
   display: block;
-  font: 400 0.76rem/1.25 var(--data);
+  font: 400 0.78rem/1.28 var(--data);
   color: var(--muted);
-  margin-top: 0.18rem;
+  margin-top: 0.2rem;
 }
 @media (max-width: 440px) {
-  .card-stats {
-    grid-template-columns: 1fr;
-  }
-  .card-stat + .card-stat {
-    padding-left: 0;
-  }
+  .card-stats { grid-template-columns: 1fr; }
+  .card-stat + .card-stat { padding-left: 0; }
 }
 
 .card-foot {
@@ -485,22 +819,19 @@ a.state-card:focus-visible {
   gap: 12px;
   margin-top: auto;
   padding-top: 0.9rem;
-  font: 600 0.85rem var(--data);
+  font: 700 0.86rem var(--data);
   color: var(--accent);
 }
 .card-foot .arrow {
   display: inline-block;
   transition: transform 0.15s ease;
 }
-a.state-card:hover .card-foot .arrow {
-  transform: translateX(3px);
-}
+a.state-card:hover .card-foot .arrow { transform: translateX(3px); }
 .card-foot .cells {
   font-weight: 400;
   color: var(--muted);
 }
 
-/* Planned / upcoming states strip (shown only when states.js has status:"planned") */
 .planned-wrap {
   margin-top: 1.5rem;
   padding: 0.95rem 1.15rem;
@@ -509,9 +840,9 @@ a.state-card:hover .card-foot .arrow {
   background: var(--band);
 }
 .planned-wrap h3 {
-  font: 600 0.82rem/1 var(--data);
+  font: 700 0.82rem/1 var(--data);
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   color: var(--ink-2);
 }
 .planned-list {
@@ -535,7 +866,6 @@ a.state-card:hover .card-foot .arrow {
   font-size: 0.78rem;
 }
 
-/* Empty filter state */
 .empty-state {
   margin-top: 1.25rem;
   padding: 2rem 1.25rem;
@@ -557,7 +887,7 @@ a.state-card:hover .card-foot .arrow {
   cursor: pointer;
 }
 
-/* Comparison table (matches Kerala/index.html gauge-sheet style) */
+/* Comparison table (desktop) & stacked comparison cards (mobile <= 680px) */
 .tbl-wrap {
   overflow-x: auto;
   margin-top: 1rem;
@@ -569,12 +899,12 @@ table {
   border-collapse: collapse;
   width: 100%;
   font-family: var(--data);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
   min-width: 600px;
 }
 th, td {
-  padding: 9px 12px;
+  padding: 10px 12px;
   text-align: right;
   border-bottom: 1px solid var(--rule);
   white-space: nowrap;
@@ -583,15 +913,11 @@ th:first-child, td:first-child,
 th:nth-child(2), td:nth-child(2) {
   text-align: left;
 }
-tbody tr:last-child td {
-  border-bottom: 0;
-}
-tbody tr:hover {
-  background: var(--band);
-}
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: var(--band); }
 thead th {
   color: var(--ink-2);
-  font-weight: 600;
+  font-weight: 700;
   background: var(--surface);
 }
 thead th button {
@@ -602,25 +928,97 @@ thead th button {
   gap: 4px;
 }
 thead th button:hover,
-thead th button:focus-visible {
-  color: var(--accent);
-}
+thead th button:focus-visible { color: var(--accent); }
 td a.row-link {
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
 }
 td a.row-link:hover { text-decoration: underline; }
-.val-dry { color: var(--dry); font-weight: 600; }
-.val-wet { color: var(--wet); font-weight: 600; }
-.val-warm { color: var(--s2); font-weight: 600; }
+.val-dry { color: var(--dry); font-weight: 700; }
+.val-wet { color: var(--wet); font-weight: 700; }
+.val-warm { color: var(--s2); font-weight: 700; }
 .val-ns { color: var(--muted); }
 .tbl-caption {
   font-family: var(--data);
-  font-size: 0.83rem;
+  font-size: 0.84rem;
+  line-height: 1.5;
   color: var(--muted);
-  margin-top: 0.65rem;
-  max-width: 72ch;
+  margin-top: 0.7rem;
+  max-width: 74ch;
+}
+
+@media (max-width: 680px) {
+  .tbl-wrap {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+  table.compare-tbl,
+  table.compare-tbl tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  table.compare-tbl thead {
+    display: none;
+  }
+  table.compare-tbl tbody {
+    display: grid;
+    gap: 12px;
+  }
+  table.compare-tbl tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 0.95rem 1rem;
+  }
+  table.compare-tbl tbody tr:hover {
+    background: var(--surface);
+  }
+  table.compare-tbl td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    font-size: 0.95rem;
+  }
+  table.compare-tbl td::before {
+    content: attr(data-label);
+    font-size: 0.74rem;
+    font-weight: 400;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  table.compare-tbl td.col-state {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--rule);
+    font-size: 1.05rem;
+  }
+  table.compare-tbl td.col-state::before { display: none; }
+  table.compare-tbl td.col-region { display: none; }
+  .mobile-region {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+}
+@media (min-width: 681px) {
+  .mobile-region { display: none; }
 }
 
 /* Method box */
@@ -628,7 +1026,7 @@ td a.row-link:hover { text-decoration: underline; }
   border: 1px solid var(--rule);
   background: var(--surface);
   border-radius: 6px;
-  padding: 1.2rem 1.35rem;
+  padding: 1.25rem 1.4rem;
   margin-top: 1rem;
 }
 .methodbox h3 {
@@ -640,7 +1038,7 @@ td a.row-link:hover { text-decoration: underline; }
   padding-left: 1.2rem;
 }
 .methodbox li {
-  margin-top: 0.4rem;
+  margin-top: 0.45rem;
   font-size: 0.96rem;
   color: var(--ink-2);
 }
@@ -675,8 +1073,9 @@ footer a { color: var(--accent); }
 <body>
 <main>
   <nav class="topbar" aria-label="Site navigation">
-    <p class="kicker">IMD gridded data · state by state</p>
+    <a class="brand" href="#">IMD Rainfall Analysis</a>
     <div class="topnav">
+      <a href="#india-map">Map</a>
       <a href="#states">States</a>
       <a href="#compare">Compare</a>
       <a href="#method">Method</a>
@@ -686,25 +1085,63 @@ footer a { color: var(--accent); }
   </nav>
 
   <header>
-    <h1>IMD Rainfall Analysis</h1>
-    <p class="dek">Long-term seasonal rainfall and temperature records for Indian states, built from India Meteorological Department gridded daily observations. Each state report compares per-grid-cell and state-average ETCCDI indicators across all four seasons.</p>
+    <h1>How India's climate is changing</h1>
+    <p class="dek">Explore 125 years of rainfall records and 75 years of temperature observations, one state at a time.</p>
+    <p class="lead-finding"><b>Early finding:</b> Across the first states analysed, the south-west monsoon is weakening and breaking into shorter wet runs—down <b>11% in Kerala</b> and <b>13% in Himachal Pradesh</b> since 1901–1950—while warming diverges sharply by region: faster daytime highs in the south, and warming winter nights with <b>42% fewer frost days</b> in the Himalaya.</p>
     <div class="stats" id="series-stats" aria-label="Series coverage">
       <div class="stat"><b id="stat-published">–</b><span>State reports published</span></div>
       <div class="stat"><b>1901–2025</b><span>Daily rainfall · 0.25° IMD grid</span></div>
       <div class="stat"><b>1951–2025</b><span>Daily temperature · 1° IMD grid</span></div>
-      <div class="stat"><b>14 indices</b><span>8 rainfall + 6 temperature, two methods</span></div>
+      <div class="stat"><b>4 seasons</b><span>Winter, pre-monsoon, monsoon, post</span></div>
     </div>
   </header>
+
+  <section class="map-section" id="india-map" aria-labelledby="map-heading">
+    <div class="sec-head">
+      <div>
+        <h2 id="map-heading">Explore India by state</h2>
+        <p class="sec-sub">Published states are highlighted in teal. Hover or tap a state to inspect its key climate findings, or switch metrics below.</p>
+      </div>
+    </div>
+
+    <div class="map-controls-row">
+      <div class="metric-tabs" id="map-metric-tabs" role="group" aria-label="Map climate metric">
+        <button type="button" data-metric="rain" aria-pressed="true">Rainfall change</button>
+        <button type="button" data-metric="temp" aria-pressed="false">Warming</button>
+        <button type="button" data-metric="wetspell" aria-pressed="false">Wet-spell duration</button>
+      </div>
+      <button type="button" class="share-btn" id="copy-map-link">Copy map link</button>
+    </div>
+
+    <div class="india-layout">
+      <div class="india-stage" id="india-stage">
+        <div id="india-svg-host"></div>
+        <div class="map-tip" id="map-tip" hidden></div>
+        <div class="map-legend">
+          <div class="map-legend-keys">
+            <span><i class="map-swatch pub"></i>Published report</span>
+            <span><i class="map-swatch unpub"></i>Not yet published</span>
+          </div>
+          <span id="map-metric-note">SW monsoon rain · 1991–2025 vs 1901–1950</span>
+        </div>
+      </div>
+
+      <aside class="map-panel" id="map-panel" aria-live="polite">
+        <div class="map-picker" id="map-picker"></div>
+        <div id="map-panel-body"></div>
+      </aside>
+    </div>
+  </section>
 
   <section id="states" aria-labelledby="states-heading">
     <div class="sec-head">
       <div>
-        <h2 id="states-heading">State reports</h2>
-        <p class="sec-sub">Select a state to explore seasonal totals, wet-spell persistence, spatial trend maps, and temperature anomalies.</p>
+        <h2 id="states-heading">Published state reports</h2>
+        <p class="sec-sub">Select a state for seasonal charts, spatial trend grids, and full temperature and rainfall tables.</p>
       </div>
     </div>
 
-    <div class="toolbar" id="toolbar">
+    <div class="toolbar" id="toolbar" hidden>
       <div class="search-wrap">
         <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7"></circle>
@@ -712,15 +1149,6 @@ footer a { color: var(--accent); }
         </svg>
         <input id="state-search" type="search" placeholder="Filter states or findings…" aria-label="Filter states">
       </div>
-      <select id="region-select" aria-label="Filter by region">
-        <option value="all">All regions</option>
-        <option value="South">South</option>
-        <option value="West">West</option>
-        <option value="North">North</option>
-        <option value="Central">Central</option>
-        <option value="East">East</option>
-        <option value="North-East">North-East</option>
-      </select>
       <select id="sort-select" aria-label="Sort states">
         <option value="default">Sort: Featured</option>
         <option value="name">Sort: A–Z</option>
@@ -731,7 +1159,7 @@ footer a { color: var(--accent); }
       <span class="count-pill" id="result-count"></span>
     </div>
 
-    <div class="region-tabs" id="region-tabs" role="group" aria-label="Regions" hidden></div>
+    <div class="region-tabs" id="region-tabs" role="group" aria-label="Filter by region" hidden></div>
 
     <div class="state-grid" id="state-grid"></div>
     <div class="empty-state" id="empty-state" hidden>
@@ -753,7 +1181,7 @@ footer a { color: var(--accent); }
       </div>
     </div>
     <div class="tbl-wrap">
-      <table>
+      <table class="compare-tbl">
         <thead>
           <tr>
             <th><button type="button" data-col="name">State</button></th>
@@ -780,7 +1208,6 @@ footer a { color: var(--accent); }
         <li><b>Temperature:</b> IMD 1° daily gridded maximum and minimum temperature (1951–2025), area-weighted across cells overlapping the state.</li>
         <li><b>Two aggregation methods:</b> Every seasonal ETCCDI-style indicator is computed both <em>per grid cell, then averaged</em> (preserving local spell lengths and daily extremes) and on the <em>state-average daily series</em>, exposing where area averaging alters significance. Percentile temperature shares (<code>tx90p</code>, <code>tn10p</code>) use a single 1961–1990 seasonal threshold per cell rather than a 5-day moving calendar-day window.</li>
         <li><b>Trend testing:</b> Sen's slope per decade with Hamed–Rao modified Mann–Kendall significance at the 5% level, checked over both the full record and 1951–2025.</li>
-        <li><b>Adding another state:</b> Generate a state's report with the scripts in <code>analysis/</code>, publish it to <code>&lt;State&gt;/index.html</code>, and append one entry to <code>states.js</code>.</li>
       </ul>
     </div>
   </section>
@@ -793,25 +1220,78 @@ footer a { color: var(--accent); }
 </main>
 
 <script src="states.js"></script>
+<script src="india_map.js"></script>
 <script>
 (() => {
   const ALL = Array.isArray(window.IMD_STATES) ? window.IMD_STATES : [];
   const published = ALL.filter(s => s.status !== "planned");
   const planned = ALL.filter(s => s.status === "planned");
+  const pubByName = new Map(published.map(s => [s.name.toLowerCase(), s]));
 
-  const ui = { query: "", region: "all", sort: "default", tableCol: null, tableDir: 1 };
+  const sp = new URLSearchParams(window.location.search);
+  const initMetric = ["rain", "temp", "wetspell"].includes(sp.get("metric")) ? sp.get("metric") : "rain";
+  const initStateParam = sp.get("state");
+  const initPub = initStateParam ? pubByName.get(initStateParam.toLowerCase()) : null;
+
+  const ui = {
+    query: "",
+    region: "all",
+    sort: "default",
+    tableCol: null,
+    tableDir: 1,
+    metric: initMetric,
+    activeState: initPub ? initPub.name : (published[0]?.name || null),
+    inspectedUnpub: null,
+  };
+
+  const METRICS = {
+    rain: {
+      label: "SW monsoon rainfall change",
+      shortLabel: "SW monsoon rain",
+      note: "SW monsoon rain · 1991–2025 vs 1901–1950",
+      value: s => (s.monsoonChangeLabel ?? "–") + (s.monsoonSig ? "*" : ""),
+      pillValue: s => s.monsoonChangeLabel ?? "–",
+      tone: s => s.monsoonSig === false ? "neutral" : (s.monsoonChangePct < 0 ? "dry" : s.monsoonChangePct > 0 ? "wet" : "neutral"),
+      detail: s => s.rainDetail || `SW monsoon rainfall changed ${s.monsoonChangeLabel ?? "–"} between 1901–1950 and 1991–2025.`,
+    },
+    temp: {
+      label: "Annual mean warming",
+      shortLabel: "Annual mean temp",
+      note: "Annual mean temperature · 1996–2025 vs 1951–1980",
+      value: s => s.tempChangeLabel ?? "–",
+      pillValue: s => s.tempChangeLabel ?? "–",
+      tone: s => (s.tempChangeC ?? 0) > 0 ? "warm" : "neutral",
+      detail: s => s.tempDetail || `Annual mean temperature shifted ${s.tempChangeLabel ?? "–"} between 1951–1980 and 1996–2025.`,
+    },
+    wetspell: {
+      label: "Longest monsoon wet spell",
+      shortLabel: "Monsoon wet spell",
+      note: "Longest monsoon wet spell · 1991–2025 vs 1901–1950",
+      value: s => s.wetSpellChangeLabel ? `${s.wetSpellChangeLabel}${s.wetSpellSig ? "*" : ""} (${s.wetSpell})` : (s.wetSpell ?? "–"),
+      pillValue: s => s.wetSpellChangeLabel ?? s.wetSpell ?? "–",
+      tone: s => (s.wetSpellChangePct ?? 0) < 0 ? "dry" : (s.wetSpellChangePct ?? 0) > 0 ? "wet" : "neutral",
+      detail: s => s.wetSpellDetail || `Longest unbroken monsoon wet spell: ${s.wetSpell ?? "–"}.`,
+    },
+  };
 
   const gridEl = document.getElementById("state-grid");
   const emptyEl = document.getElementById("empty-state");
   const countEl = document.getElementById("result-count");
   const statPubEl = document.getElementById("stat-published");
+  const toolbarEl = document.getElementById("toolbar");
   const searchEl = document.getElementById("state-search");
-  const regionSel = document.getElementById("region-select");
   const sortSel = document.getElementById("sort-select");
   const tabsEl = document.getElementById("region-tabs");
   const compareBody = document.getElementById("compare-body");
   const plannedWrap = document.getElementById("planned-wrap");
   const plannedList = document.getElementById("planned-list");
+
+  const svgHost = document.getElementById("india-svg-host");
+  const mapStage = document.getElementById("india-stage");
+  const mapTip = document.getElementById("map-tip");
+  const mapNote = document.getElementById("map-metric-note");
+  const mapPicker = document.getElementById("map-picker");
+  const mapPanelBody = document.getElementById("map-panel-body");
 
   /* Theme toggle with persistence */
   const root = document.documentElement;
@@ -836,15 +1316,17 @@ footer a { color: var(--accent); }
     try { localStorage.setItem("imd-theme", next); } catch {}
     syncThemeBtn();
   });
-  sysDark.addEventListener("change", syncThemeBtn);
+  sysDark.addEventListener?.("change", syncThemeBtn);
 
-  /* Header summary count */
   statPubEl.textContent = String(published.length);
 
-  /* Populate quick region tabs automatically when 2+ regions have published reports */
+  /* Adaptive filter controls: only appear once 5+ states are published */
+  const SHOW_FILTERS = published.length >= 5;
   const activeRegions = [...new Set(published.map(s => s.region).filter(Boolean))];
+  if (SHOW_FILTERS) toolbarEl.hidden = false;
+
   function renderRegionTabs() {
-    if (activeRegions.length < 2) {
+    if (!SHOW_FILTERS || activeRegions.length < 2) {
       tabsEl.hidden = true;
       return;
     }
@@ -858,7 +1340,6 @@ footer a { color: var(--accent); }
       btn.setAttribute("aria-pressed", String(ui.region === r));
       btn.addEventListener("click", () => {
         ui.region = r;
-        regionSel.value = r;
         renderRegionTabs();
         renderCards();
       });
@@ -866,17 +1347,333 @@ footer a { color: var(--accent); }
     });
   }
 
-  /* Escape helper */
   function esc(str) {
     return String(str ?? "").replace(/[&<>"']/g, ch => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[ch]));
   }
 
+  /* Interactive India Map */
+  const NS = "http://www.w3.org/2000/svg";
+  const svgEl = (tag, attrs = {}, parent) => {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    if (parent) parent.appendChild(node);
+    return node;
+  };
+
+  function placeTip(ev, html) {
+    mapTip.innerHTML = html;
+    mapTip.hidden = false;
+    const br = mapStage.getBoundingClientRect();
+    const px = ev.clientX - br.left;
+    const py = ev.clientY - br.top;
+    const tw = mapTip.offsetWidth;
+    let left = px + 14;
+    if (left + tw > br.width - 8) left = px - tw - 14;
+    if (left < 8) left = 8;
+    const top = Math.max(8, py - 14);
+    mapTip.style.left = left + "px";
+    mapTip.style.top = top + "px";
+  }
+
+  function renderMapPicker() {
+    mapPicker.innerHTML = `<span class="map-picker-label">Inspect:</span>`;
+    published.forEach(s => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = s.name;
+      btn.setAttribute("aria-pressed", String(!ui.inspectedUnpub && ui.activeState === s.name));
+      btn.addEventListener("click", () => {
+        ui.inspectedUnpub = null;
+        ui.activeState = s.name;
+        renderMap();
+      });
+      mapPicker.appendChild(btn);
+    });
+  }
+
+  function renderMapPanel() {
+    renderMapPicker();
+    const m = METRICS[ui.metric];
+    mapNote.textContent = m.note;
+
+    if (ui.inspectedUnpub) {
+      mapPanelBody.innerHTML = `
+        <div>
+          <div class="panel-kicker">Not yet published</div>
+          <h3 class="panel-title">${esc(ui.inspectedUnpub)}</h3>
+        </div>
+        <p class="panel-unpub-note">A climate record for ${esc(ui.inspectedUnpub)} has not been published yet. Select any teal state on the map—or use the buttons above—to inspect a published state report.</p>
+      `;
+      return;
+    }
+
+    const s = published.find(x => x.name === ui.activeState) || published[0];
+    if (!s) return;
+
+    const rTone = METRICS.rain.tone(s);
+    const tTone = METRICS.temp.tone(s);
+    const wTone = METRICS.wetspell.tone(s);
+
+    mapPanelBody.innerHTML = `
+      <div>
+        <div class="panel-kicker">${esc(s.region)} India · ${esc(s.gridCells)} IMD grid cells</div>
+        <h3 class="panel-title">${esc(s.name)}</h3>
+        <p class="panel-headline">${esc(s.headline)}</p>
+      </div>
+
+      <div class="metric-spotlight">
+        <div class="metric-spotlight-label">${esc(m.label)}</div>
+        <div class="metric-spotlight-val tone-${esc(m.tone(s))}">${esc(m.value(s))}</div>
+        <p class="metric-spotlight-detail">${esc(m.detail(s))}</p>
+      </div>
+
+      <div class="panel-trio">
+        <div class="panel-mini${ui.metric === "rain" ? " is-current" : ""}">
+          <b class="tone-${esc(rTone)}">${esc(METRICS.rain.pillValue(s))}</b>
+          <span>SW monsoon rain</span>
+        </div>
+        <div class="panel-mini${ui.metric === "temp" ? " is-current" : ""}">
+          <b class="tone-${esc(tTone)}">${esc(METRICS.temp.pillValue(s))}</b>
+          <span>Annual warming</span>
+        </div>
+        <div class="panel-mini${ui.metric === "wetspell" ? " is-current" : ""}">
+          <b class="tone-${esc(wTone)}">${esc(METRICS.wetspell.pillValue(s))}</b>
+          <span>Wet spell (${esc((s.wetSpell ?? "–").replace(" days", "d"))})</span>
+        </div>
+      </div>
+
+      <a class="panel-cta" href="${esc(s.href)}">Read full ${esc(s.name)} report <span aria-hidden="true">→</span></a>
+    `;
+  }
+
+  function renderMap() {
+    const mapData = window.INDIA_MAP;
+    if (!mapData || !Array.isArray(mapData.states)) {
+      svgHost.innerHTML = `<p class="sec-sub">Map data unavailable.</p>`;
+      renderMapPanel();
+      return;
+    }
+
+    svgHost.innerHTML = "";
+    const m = METRICS[ui.metric];
+    const svg = svgEl("svg", {
+      viewBox: mapData.viewBox,
+      role: "img",
+      "aria-label": "Interactive map of India showing published climate state reports in teal and unpublished states in muted grey",
+    }, svgHost);
+
+    const unpubGroup = svgEl("g", {}, svg);
+    const pubGroup = svgEl("g", {}, svg);
+    const calloutGroup = svgEl("g", {}, svg);
+
+    const pubFeatures = [];
+
+    mapData.states.forEach(st => {
+      const pub = pubByName.get(st.name.toLowerCase());
+      const isPub = Boolean(pub);
+      const isActive = isPub && !ui.inspectedUnpub && ui.activeState === pub.name;
+      const cls = isPub
+        ? `india-state is-published${isActive ? " is-active" : ""}`
+        : "india-state";
+      const attrs = {
+        d: st.d,
+        class: cls,
+        "aria-label": isPub ? `${pub.name}: ${m.label} ${m.value(pub)}` : `${st.name}: not yet published`,
+      };
+      if (isPub) {
+        attrs.tabindex = "0";
+        attrs.role = "button";
+      }
+      const path = svgEl("path", attrs, isPub ? pubGroup : unpubGroup);
+
+      if (isPub) {
+        pubFeatures.push({ st, pub });
+        path.addEventListener("pointerenter", ev => {
+          if (ev.pointerType === "mouse") {
+            if (ui.activeState !== pub.name || ui.inspectedUnpub) {
+              ui.inspectedUnpub = null;
+              ui.activeState = pub.name;
+              updateActiveClasses(svg);
+              renderMapPanel();
+            }
+          }
+        });
+        path.addEventListener("pointermove", ev => {
+          if (ev.pointerType === "mouse") {
+            placeTip(ev, `<b>${esc(pub.name)}</b><div>${esc(m.shortLabel)}: <b>${esc(m.value(pub))}</b></div><div class="tip-sub">Click to open report</div>`);
+          }
+        });
+        path.addEventListener("pointerleave", () => { mapTip.hidden = true; });
+        path.addEventListener("click", ev => {
+          // On touch/pen: first tap selects & reveals findings; on mouse click: navigate directly
+          if (ev.pointerType === "mouse") {
+            window.location.href = pub.href;
+          } else {
+            ui.inspectedUnpub = null;
+            ui.activeState = pub.name;
+            updateActiveClasses(svg);
+            renderMapPanel();
+          }
+        });
+        path.addEventListener("keydown", ev => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            window.location.href = pub.href;
+          }
+        });
+        path.dataset.state = pub.name;
+      } else {
+        path.addEventListener("pointermove", ev => {
+          if (ev.pointerType === "mouse") {
+            placeTip(ev, `<b>${esc(st.name)}</b><div class="tip-sub">Report not yet published</div>`);
+          }
+        });
+        path.addEventListener("pointerleave", () => { mapTip.hidden = true; });
+        path.addEventListener("click", () => {
+          ui.inspectedUnpub = st.name;
+          updateActiveClasses(svg);
+          renderMapPanel();
+        });
+      }
+    });
+
+    /* Floating SVG callout tags for published states (when <= 6 published so map stays uncluttered) */
+    if (pubFeatures.length <= 6) {
+      pubFeatures.forEach(({ st, pub }) => {
+        const isActive = !ui.inspectedUnpub && ui.activeState === pub.name;
+        const g = svgEl("g", {
+          class: `callout-group${isActive ? " is-active" : ""}`,
+          tabindex: "0",
+          role: "button",
+          "aria-label": `${pub.name} ${m.value(pub)}`,
+        }, calloutGroup);
+        g.dataset.state = pub.name;
+
+        const labelName = pub.name === "Himachal Pradesh" ? "Himachal" : pub.name;
+        const valText = m.pillValue(pub);
+        const boxW = Math.max(88, Math.max(labelName.length, valText.length) * 7.6 + 22);
+        const boxH = 38;
+        const onLeft = st.cx < mapData.width * 0.48;
+        let bx = onLeft ? Math.max(6, st.cx - boxW - 28) : Math.min(mapData.width - boxW - 6, st.cx + 28);
+        let by = Math.max(8, Math.min(mapData.height - boxH - 8, st.cy - boxH / 2));
+
+        const anchorX = onLeft ? bx + boxW : bx;
+        const anchorY = by + boxH / 2;
+
+        svgEl("line", { x1: st.cx, y1: st.cy, x2: anchorX, y2: anchorY, class: "callout-line" }, g);
+        svgEl("circle", { cx: st.cx, cy: st.cy, r: 3.6, class: "callout-dot" }, g);
+        svgEl("rect", { x: bx, y: by, width: boxW, height: boxH, class: "callout-box" }, g);
+
+        const t1 = svgEl("text", { x: bx + 9, y: by + 15, class: "callout-name" }, g);
+        t1.textContent = labelName;
+        const t2 = svgEl("text", { x: bx + 9, y: by + 30, class: `callout-val tone-${m.tone(pub)}` }, g);
+        t2.textContent = valText;
+
+        g.addEventListener("pointerenter", ev => {
+          if (ev.pointerType === "mouse") {
+            ui.inspectedUnpub = null;
+            ui.activeState = pub.name;
+            updateActiveClasses(svg);
+            renderMapPanel();
+          }
+        });
+        g.addEventListener("click", ev => {
+          if (ev.pointerType === "mouse") {
+            window.location.href = pub.href;
+          } else {
+            ui.inspectedUnpub = null;
+            ui.activeState = pub.name;
+            updateActiveClasses(svg);
+            renderMapPanel();
+          }
+        });
+        g.addEventListener("keydown", ev => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            window.location.href = pub.href;
+          }
+        });
+      });
+    }
+
+    renderMapPanel();
+  }
+
+  function updateActiveClasses(svg) {
+    svg.querySelectorAll(".india-state.is-published").forEach(el => {
+      el.classList.toggle("is-active", !ui.inspectedUnpub && el.dataset.state === ui.activeState);
+    });
+    svg.querySelectorAll(".callout-group").forEach(el => {
+      el.classList.toggle("is-active", !ui.inspectedUnpub && el.dataset.state === ui.activeState);
+    });
+  }
+
+  function syncMapUrl() {
+    try {
+      const nextSp = new URLSearchParams(window.location.search);
+      nextSp.set("metric", ui.metric);
+      if (ui.activeState) nextSp.set("state", ui.activeState);
+      window.history.replaceState(null, "", window.location.pathname + "?" + nextSp.toString() + window.location.hash);
+    } catch {}
+  }
+
+  document.querySelectorAll("#map-metric-tabs button").forEach(btn => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.metric === ui.metric));
+    btn.addEventListener("click", () => {
+      ui.metric = btn.dataset.metric;
+      document.querySelectorAll("#map-metric-tabs button").forEach(b =>
+        b.setAttribute("aria-pressed", String(b === btn))
+      );
+      syncMapUrl();
+      renderMap();
+    });
+  });
+
+  const copyMapBtn = document.getElementById("copy-map-link");
+  if (copyMapBtn) {
+    copyMapBtn.addEventListener("click", async () => {
+      const base = window.location.href.split(/[?#]/)[0];
+      const qs = new URLSearchParams({ metric: ui.metric });
+      if (ui.activeState) qs.set("state", ui.activeState);
+      const url = `${base}?${qs.toString()}#india-map`;
+      let ok = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try { await navigator.clipboard.writeText(url); ok = true; } catch {}
+      }
+      if (!ok) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = url; ta.setAttribute("readonly", "");
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          ok = document.execCommand("copy"); ta.remove();
+        } catch {}
+      }
+      copyMapBtn.classList.add("is-copied");
+      copyMapBtn.textContent = ok ? "Copied link!" : "Link ready";
+      setTimeout(() => {
+        copyMapBtn.classList.remove("is-copied");
+        copyMapBtn.textContent = "Copy map link";
+      }, 2000);
+    });
+  }
+
+  function fmtShortDate(iso) {
+    if (!iso) return "";
+    const parts = iso.split("-");
+    if (parts.length !== 3) return iso;
+    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const m = months[Number(parts[1]) - 1] || "";
+    return `${Number(parts[2])} ${m} ${parts[0]}`;
+  }
+
+  /* State cards */
   function outlineSVG(outline, name) {
     if (!outline || !outline.path || !outline.viewBox) return "";
     return `<svg viewBox="${esc(outline.viewBox)}" role="img" aria-label="${esc(name)} state outline">
-      <path d="${esc(outline.path)}" fill="var(--accent)" fill-opacity="0.14" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="${esc(outline.path)}" fill="var(--accent)" fill-opacity="0.16" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round"/>
     </svg>`;
   }
 
@@ -902,11 +1699,12 @@ footer a { color: var(--accent); }
 
   function renderCards() {
     const list = filteredStates();
-    const isSingle = list.length === 1 && published.length === 1;
-    gridEl.classList.toggle("is-single", isSingle);
-    countEl.textContent = list.length === published.length
-      ? `${published.length} ${published.length === 1 ? "state" : "states"}`
-      : `Showing ${list.length} of ${published.length}`;
+    gridEl.classList.toggle("is-single", list.length === 1 && published.length === 1);
+    if (countEl) {
+      countEl.textContent = list.length === published.length
+        ? `${published.length} ${published.length === 1 ? "state" : "states"}`
+        : `Showing ${list.length} of ${published.length}`;
+    }
 
     if (!list.length) {
       gridEl.innerHTML = "";
@@ -922,10 +1720,7 @@ footer a { color: var(--accent); }
       }).join("");
 
       const svg = outlineSVG(s.outline, s.name);
-      const miniMap = !isSingle && svg ? `<div class="mini-map" aria-hidden="true">${svg}</div>` : "";
-      const sideMap = isSingle && svg
-        ? `<div class="card-map" aria-hidden="true">${svg}<div class="card-map-cap">${esc(s.gridCells)} grid cells · 0.25°</div></div>`
-        : "";
+      const miniMap = svg ? `<div class="mini-map" aria-hidden="true">${svg}</div>` : "";
 
       return `<a class="state-card" href="${esc(s.href)}">
         <div class="card-body">
@@ -941,10 +1736,9 @@ footer a { color: var(--accent); }
           ${statsHtml ? `<div class="card-stats">${statsHtml}</div>` : ""}
           <div class="card-foot">
             <span>Read full analysis <span class="arrow" aria-hidden="true">→</span></span>
-            <span class="cells">${s.gridCells ? `${esc(s.gridCells)} IMD grid cells` : ""}</span>
+            <span class="cells">${s.updated ? `Updated ${esc(fmtShortDate(s.updated))}` : (s.gridCells ? `${esc(s.gridCells)} IMD grid cells` : "")}</span>
           </div>
         </div>
-        ${sideMap}
       </a>`;
     }).join("");
   }
@@ -967,13 +1761,13 @@ footer a { color: var(--accent); }
       const rText = (s.monsoonChangeLabel ?? "–") + (s.monsoonSig ? "*" : "");
       const tCls = (s.tempChangeC ?? 0) > 0 ? "val-warm" : "";
       return `<tr>
-        <td><a class="row-link" href="${esc(s.href)}">${esc(s.name)}</a></td>
-        <td>${esc(s.region)}</td>
-        <td>${s.gridCells != null ? esc(s.gridCells) : "–"}</td>
-        <td class="${rCls}">${esc(rText)}</td>
-        <td>${esc(s.wetSpell ?? "–")}</td>
-        <td class="${tCls}">${esc(s.tempChangeLabel ?? "–")}</td>
-        <td>${esc(s.rainPeriod)}</td>
+        <td class="col-state" data-label="State"><a class="row-link" href="${esc(s.href)}">${esc(s.name)}</a><span class="mobile-region">${esc(s.region)} India</span></td>
+        <td class="col-region" data-label="Region">${esc(s.region)}</td>
+        <td data-label="0.25° cells">${s.gridCells != null ? esc(s.gridCells) : "–"}</td>
+        <td class="${rCls}" data-label="SW monsoon rain">${esc(rText)}</td>
+        <td data-label="Monsoon wet spell">${esc(s.wetSpell ?? "–")}</td>
+        <td class="${tCls}" data-label="Annual mean temp">${esc(s.tempChangeLabel ?? "–")}</td>
+        <td data-label="Record">${esc(s.rainPeriod)}</td>
       </tr>`;
     }).join("");
   }
@@ -989,14 +1783,8 @@ footer a { color: var(--accent); }
     ).join("");
   }
 
-  /* Bind controls */
   searchEl.addEventListener("input", () => {
     ui.query = searchEl.value;
-    renderCards();
-  });
-  regionSel.addEventListener("change", () => {
-    ui.region = regionSel.value;
-    renderRegionTabs();
     renderCards();
   });
   sortSel.addEventListener("change", () => {
@@ -1008,7 +1796,6 @@ footer a { color: var(--accent); }
     ui.region = "all";
     ui.sort = "default";
     searchEl.value = "";
-    regionSel.value = "all";
     sortSel.value = "default";
     renderRegionTabs();
     renderCards();
@@ -1023,6 +1810,7 @@ footer a { color: var(--accent); }
     });
   });
 
+  renderMap();
   renderRegionTabs();
   renderCards();
   renderCompareTable();
